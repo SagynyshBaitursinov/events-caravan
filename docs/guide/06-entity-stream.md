@@ -56,4 +56,4 @@ then passes the derived time bucket and slice locations along with the entity re
    > it for every registered entity's first event (`sequenceNumber == 1`).
 
 ---
-Previous: [Event handlers](04-event-handlers.md) · Next: [AWS reference implementation](../aws-reference-implementation.md)
+Previous: [Handler groups](05-handler-groups.md) · Next: [AWS reference implementation](../aws-reference-implementation.md)

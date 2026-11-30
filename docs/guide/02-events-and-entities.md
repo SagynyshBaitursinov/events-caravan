@@ -255,7 +255,7 @@ public class LoginTracking {
    > `EventProductionException` events may or may not have been published, so retry them with the same `naturalKey`s.
 >
 >- Unsequenced events cannot be applied on an `EventSourcedEntity` via `@ApplyEvent`, and do not put entities into the
-   > [Entity-stream](05-entity-stream.md).
+   > [Entity-stream](06-entity-stream.md).
 
 ---
 Previous: [Modules and dependencies](01-modules-and-dependencies.md) · Next: [Repositories and snapshots](03-repositories-and-snapshots.md)

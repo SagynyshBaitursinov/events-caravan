@@ -1,4 +1,4 @@
-dev.baitursinov.caravan.autoconfigure.CaravanEventDrivenComponentsAutoConfiguration
+dev.baitursinov.caravan.autoconfigure.CaravanEventConsumersAutoConfiguration
 dev.baitursinov.caravan.autoconfigure.CaravanEventProducersAutoConfiguration
 dev.baitursinov.caravan.autoconfigure.CaravanEventRegistryAutoConfiguration
 dev.baitursinov.caravan.autoconfigure.CaravanEventSourcingAutoConfiguration

@@ -16,7 +16,7 @@ This approach has the following drawbacks:
 - There's no built-in event-store in case if events across many entities need to be republished.
 
 Events-caravan ships a global stream of entity references to compensate;
-See [Set up an optional Entity-stream](guide/05-entity-stream.md).
+See [Set up an optional Entity-stream](guide/06-entity-stream.md).
 
 ## 2. At-least-once, unordered delivery
 

@@ -111,7 +111,9 @@ An event is identified by its `EventReference`, which comes in two kinds:
 7. Only a successful consumption acknowledges an event message. If `EventHandler` throws an exception, the message is
    not acknowledged, and may be redelivered by message broker. Configure the queue's redrive
    policy and dead-letter queue so a permanently failing message does not retry forever.
-8. All matching `EventHandlers` are tried and called upon each event message delivery.
+8. All matching `EventHandlers` of a [handler group](guide/05-handler-groups.md) are tried and called
+   upon each event message delivery. Each handler group polls its own queues, so failures and redeliveries of one group
+   do not affect the others.
 9. Handlers or processes triggered by them must be **idempotent** and tolerant of out-of-order arrival
    (see [Compromise #2](compromises.md#2-at-least-once-unordered-delivery)).
 10. Event consumption mechanism is entirely optional, if application does not need to consume events.

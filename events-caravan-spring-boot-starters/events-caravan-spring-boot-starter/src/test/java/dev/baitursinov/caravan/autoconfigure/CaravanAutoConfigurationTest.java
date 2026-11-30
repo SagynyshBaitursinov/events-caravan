@@ -6,8 +6,12 @@ import dev.baitursinov.caravan.event.EntityEventsRegistry;
 import dev.baitursinov.caravan.event.Event;
 import dev.baitursinov.caravan.event.EventType;
 import dev.baitursinov.caravan.event.consumer.EventConsumer;
-import dev.baitursinov.caravan.event.consumer.EventMessageConsumer;
-import dev.baitursinov.caravan.event.consumer.handler.HandlerBasedEventConsumer;
+import dev.baitursinov.caravan.event.consumer.handler.EventConsumerDecorator;
+import dev.baitursinov.caravan.event.consumer.handler.EventHandler;
+import dev.baitursinov.caravan.event.consumer.handler.HandlerGroupEventConsumers;
+import dev.baitursinov.caravan.event.consumer.handler.HandlerGroupEventMessageConsumers;
+import dev.baitursinov.caravan.event.consumer.handler.EventHandlerGroupRegistry;
+import dev.baitursinov.caravan.event.consumer.handler.EventHandlerSetupException;
 import dev.baitursinov.caravan.event.producer.EventProductionException;
 import dev.baitursinov.caravan.event.producer.SequencedEventProducer;
 import dev.baitursinov.caravan.event.producer.SequencedEventWriter;
@@ -42,6 +46,7 @@ import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.ZonedDateTime;
@@ -61,7 +66,7 @@ class CaravanAutoConfigurationTest {
 
   AutoConfigurations autoConfigurations = AutoConfigurations.of(
       CaravanEventRegistryAutoConfiguration.class,
-      CaravanEventDrivenComponentsAutoConfiguration.class,
+      CaravanEventConsumersAutoConfiguration.class,
       CaravanEventProducersAutoConfiguration.class,
       CaravanMessagePublishingAutoConfiguration.class,
       CaravanJacksonSerializationAutoConfiguration.class,
@@ -238,7 +243,52 @@ class CaravanAutoConfigurationTest {
     }
   }
 
+  static class RecordingNumberHandler implements EventHandler<NumberPayload> {
+
+    final String group;
+    final List<Event<NumberPayload>> handledEvents = new ArrayList<>();
+
+    RecordingNumberHandler(String group) {
+      this.group = group;
+    }
+
+    @Override
+    public String group() {
+      return group;
+    }
+
+    @Override
+    public boolean isOfInterest(Event<NumberPayload> event) {
+      return true;
+    }
+
+    @Override
+    public void handle(Event<NumberPayload> event) {
+      handledEvents.add(event);
+    }
+  }
+
   record NumberPayload(int number) {
+  }
+
+  interface OrderedEventConsumerDecorator extends EventConsumerDecorator, Ordered {
+  }
+
+  private static EventConsumerDecorator orderedDecorator(String name, int order, List<String> calls) {
+    return new OrderedEventConsumerDecorator() {
+      @Override
+      public EventConsumer decorate(String groupName, EventConsumer delegate) {
+        return event -> {
+          calls.add(name + " " + groupName);
+          delegate.consume(event);
+        };
+      }
+
+      @Override
+      public int getOrder() {
+        return order;
+      }
+    };
   }
 
   private static Event<Object> event(String eventName, Object payload) {
@@ -261,9 +311,9 @@ class CaravanAutoConfigurationTest {
         .build();
   }
 
-  private static EventSerializer serializerGiving(String body) {
+  private static EventSerializer mockedSerializer() {
     var eventSerializer = mock(EventSerializer.class);
-    when(eventSerializer.serialize(any(Event.class))).thenReturn(body);
+    when(eventSerializer.serialize(any(Event.class))).thenReturn("serialized event");
     return eventSerializer;
   }
 
@@ -290,9 +340,11 @@ class CaravanAutoConfigurationTest {
       contextRunner.run(context ->
           assertThat(context)
               .getBean(EntityEventsRegistry.class)
-              .satisfies(map ->
-                  assertThat(map.payloadClassFor(new EventType("calculator", "added")))
-                      .hasValue(NumberPayload.class)));
+              .satisfies(map -> {
+                assertThat(map).isNotNull();
+                assertThat(map.payloadClassFor(new EventType("calculator", "added")))
+                    .hasValue(NumberPayload.class);
+              }));
     }
 
     @Test
@@ -357,7 +409,6 @@ class CaravanAutoConfigurationTest {
             assertThat(context).hasNotFailed();
             assertThat(context).doesNotHaveBean(EventSerializer.class);
             assertThat(context).doesNotHaveBean(EventDeserializer.class);
-            assertThat(context).doesNotHaveBean(EventMessageConsumer.class);
           });
     }
 
@@ -423,11 +474,47 @@ class CaravanAutoConfigurationTest {
   class EventDriven {
 
     @Test
-    void shouldSetupEventConsumer() {
+    void shouldSetupConsumersOfHandlerGroups() {
       contextRunner.run(context -> {
-        assertThat(context).hasSingleBean(EventMessageConsumer.class);
-        assertThat(context).getBean(EventConsumer.class).isInstanceOf(HandlerBasedEventConsumer.class);
+        assertThat(context).hasSingleBean(EventHandlerGroupRegistry.class);
+        assertThat(context).hasSingleBean(HandlerGroupEventConsumers.class);
+        assertThat(context).hasSingleBean(HandlerGroupEventMessageConsumers.class);
       });
+    }
+
+    @Test
+    void doesNotSetupMessageConsumersOfHandlerGroupsWithoutEventDeserializer() {
+      new ApplicationContextRunner()
+          .withConfiguration(autoConfigurations)
+          .withUserConfiguration(ApplicationConfigurationWithoutJsonMapper.class)
+          .run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context).hasSingleBean(HandlerGroupEventConsumers.class);
+            assertThat(context).doesNotHaveBean(HandlerGroupEventMessageConsumers.class);
+          });
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void messageConsumerOfGroupDeserializesAndDispatchesOnlyToGroupHandlers() {
+      var defaultGroupHandler = new RecordingNumberHandler(EventHandler.DEFAULT_GROUP);
+      var projectionsGroupHandler = new RecordingNumberHandler("projections");
+      var event = event("added", new NumberPayload(42));
+      EventDeserializer eventDeserializer = messageBody -> event;
+
+      contextRunner
+          .withBean(EventDeserializer.class, () -> eventDeserializer)
+          .withBean("defaultGroupHandler", RecordingNumberHandler.class, () -> defaultGroupHandler)
+          .withBean("projectionsGroupHandler", RecordingNumberHandler.class, () -> projectionsGroupHandler)
+          .run(context -> {
+            context.getBean(HandlerGroupEventMessageConsumers.class)
+                .consumerOf("projections")
+                .consume("serialized event");
+
+            assertThat(projectionsGroupHandler.handledEvents)
+                .containsExactly((Event<NumberPayload>) (Event<?>) event);
+            assertThat(defaultGroupHandler.handledEvents).isEmpty();
+          });
     }
 
     @Test
@@ -458,7 +545,7 @@ class CaravanAutoConfigurationTest {
 
       contextRunner
           .withBean(EventMessagePublisher.class, () -> recordingPublisher(publishedMessages))
-          .withBean(EventSerializer.class, () -> serializerGiving("serialized event"))
+          .withBean(EventSerializer.class, CaravanAutoConfigurationTest::mockedSerializer)
           .run(context -> {
             assertThat(context).hasSingleBean(UnsequencedEventProducer.class);
             assertThat(context).hasSingleBean(SequencedEventProducer.class);
@@ -569,17 +656,99 @@ class CaravanAutoConfigurationTest {
     }
 
     @Test
-    void applicationCanSupplyOwnEventConsumerComponents() {
-      var ownEventConsumer = mock(EventConsumer.class);
-      var ownEventMessageConsumer = mock(EventMessageConsumer.class);
+    @SuppressWarnings("unchecked")
+    void defaultGroupConsumerDispatchesOnlyToDefaultGroupHandlers() {
+      var defaultGroupHandler = new RecordingNumberHandler(EventHandler.DEFAULT_GROUP);
+      var projectionsGroupHandler = new RecordingNumberHandler("projections");
 
       contextRunner
-          .withBean(EventConsumer.class, () -> ownEventConsumer)
-          .withBean(EventMessageConsumer.class, () -> ownEventMessageConsumer)
+          .withBean("defaultGroupHandler", RecordingNumberHandler.class, () -> defaultGroupHandler)
+          .withBean("projectionsGroupHandler", RecordingNumberHandler.class, () -> projectionsGroupHandler)
           .run(context -> {
-            assertThat(context).getBean(EventConsumer.class).isSameAs(ownEventConsumer);
-            assertThat(context).getBean(EventMessageConsumer.class).isSameAs(ownEventMessageConsumer);
+            var event = event("added", new NumberPayload(42));
+            context.getBean(HandlerGroupEventConsumers.class)
+                .consumerOf(EventHandler.DEFAULT_GROUP)
+                .consume(event);
+
+            assertThat(defaultGroupHandler.handledEvents).containsExactly((Event<NumberPayload>) (Event<?>) event);
+            assertThat(projectionsGroupHandler.handledEvents).isEmpty();
           });
+    }
+
+    @Test
+    void appliesDecoratorBeansInOrder() {
+      var calls = new ArrayList<String>();
+      var handler = new RecordingNumberHandler(EventHandler.DEFAULT_GROUP);
+
+      contextRunner
+          .withBean(RecordingNumberHandler.class, () -> handler)
+          .withBean("innerDecorator", EventConsumerDecorator.class, () -> orderedDecorator("inner", 2, calls))
+          .withBean("outerDecorator", EventConsumerDecorator.class, () -> orderedDecorator("outer", 1, calls))
+          .run(context -> {
+            context.getBean(HandlerGroupEventConsumers.class)
+                .consumerOf(EventHandler.DEFAULT_GROUP)
+                .consume(event("added", new NumberPayload(42)));
+
+            assertThat(calls).containsExactly("outer default", "inner default");
+            assertThat(handler.handledEvents).hasSize(1);
+          });
+    }
+
+    @Test
+    void applicationCanSupplyOwnHandlerGroupEventConsumers() {
+      var ownConsumers = HandlerGroupEventConsumers.createFor(
+          EventHandlerGroupRegistry.createFor(List.of()), List.of());
+
+      contextRunner
+          .withBean(HandlerGroupEventConsumers.class, () -> ownConsumers)
+          .run(context -> assertThat(context).getBean(HandlerGroupEventConsumers.class)
+              .isSameAs(ownConsumers));
+    }
+
+    @Test
+    void applicationCanSupplyOwnHandlerGroupEventMessageConsumers() {
+      var ownMessageConsumers = HandlerGroupEventMessageConsumers.createFor(
+          HandlerGroupEventConsumers.createFor(EventHandlerGroupRegistry.createFor(List.of()), List.of()),
+          mock(EventDeserializer.class));
+
+      contextRunner
+          .withBean(HandlerGroupEventMessageConsumers.class, () -> ownMessageConsumers)
+          .run(context -> assertThat(context).getBean(HandlerGroupEventMessageConsumers.class)
+              .isSameAs(ownMessageConsumers));
+    }
+  }
+
+  @Nested
+  class EventHandlerGroups {
+
+    @Test
+    void holdsNoGroupsWhenNoHandlersAreDeclared() {
+      contextRunner
+          .run(context -> assertThat(context).getBean(EventHandlerGroupRegistry.class)
+              .satisfies(registry -> assertThat(registry.groupNames()).isEmpty()));
+    }
+
+    @Test
+    void holdsGroupsNamedByHandlers() {
+      var projectionsHandler = new RecordingNumberHandler("projections");
+
+      contextRunner
+          .withBean(RecordingNumberHandler.class, () -> projectionsHandler)
+          .run(context -> assertThat(context).getBean(EventHandlerGroupRegistry.class)
+              .satisfies(registry -> {
+                assertThat(registry.groupNames()).containsExactly("projections");
+                assertThat(registry.handlersOf("projections")).containsExactly(projectionsHandler);
+              }));
+    }
+
+    @Test
+    void failsWhenHandlerBelongsToBlankGroup() {
+      contextRunner
+          .withBean(RecordingNumberHandler.class, () -> new RecordingNumberHandler(" "))
+          .run(context -> assertThat(context).getFailure()
+              .rootCause()
+              .isInstanceOf(EventHandlerSetupException.class)
+              .hasMessageContaining(RecordingNumberHandler.class.getName()));
     }
   }
 
@@ -611,8 +780,10 @@ class CaravanAutoConfigurationTest {
               () -> new EntityStreamRegistration("calculator", TimeBucket.MONTHLY, 4))
           .run(context ->
               assertThat(context).getBean(EntityStreamRegistry.class)
-                  .satisfies(registry ->
-                      assertThat(registry.registrationFor("calculator")).isPresent()));
+                  .satisfies(registry -> {
+                    assertThat(registry).isNotNull();
+                    assertThat(registry.registrationFor("calculator")).isPresent();
+                  }));
     }
 
     @Test
@@ -659,7 +830,7 @@ class CaravanAutoConfigurationTest {
           .withBean(JsonMapper.class, () -> JsonMapper.builder().build())
           .run(context -> {
             assertThat(context).hasNotFailed();
-            assertThat(context).hasSingleBean(EventMessageConsumer.class);
+            assertThat(context).hasSingleBean(EventHandlerGroupRegistry.class);
             assertThat(context).doesNotHaveBean(SequencedEventProducer.class);
             assertThat(context).doesNotHaveBean(UnsequencedEventProducer.class);
             assertThat(context).doesNotHaveBean(EventSourcingRepositoryContext.class);
@@ -669,14 +840,13 @@ class CaravanAutoConfigurationTest {
     @Test
     void purelyUnsequencedProducingApplicationNeedsNoStorageNorDeserialization() {
       bareContextRunner
-          .withBean(EventSerializer.class, () -> serializerGiving("serialized event"))
+          .withBean(EventSerializer.class, CaravanAutoConfigurationTest::mockedSerializer)
           .withBean(EventMessagePublisher.class, () -> recordingPublisher(new ArrayList<>()))
           .run(context -> {
             assertThat(context).hasNotFailed();
             assertThat(context).hasSingleBean(UnsequencedEventProducer.class);
             assertThat(context).doesNotHaveBean(SequencedEventProducer.class);
             assertThat(context).doesNotHaveBean(EventSourcingRepositoryContext.class);
-            assertThat(context).doesNotHaveBean(EventMessageConsumer.class);
           });
     }
 
@@ -695,7 +865,7 @@ class CaravanAutoConfigurationTest {
     void moduleProvidingOwnUnsequencedEventWriterReplacesMessagePublishingOne() {
       bareContextRunner
           .withConfiguration(AutoConfigurations.of(OutboxAutoConfiguration.class))
-          .withBean(EventSerializer.class, () -> serializerGiving("serialized event"))
+          .withBean(EventSerializer.class, CaravanAutoConfigurationTest::mockedSerializer)
           .withBean(EventMessagePublisher.class, () -> recordingPublisher(new ArrayList<>()))
           .run(context -> {
             assertThat(context).hasSingleBean(UnsequencedEventWriter.class);

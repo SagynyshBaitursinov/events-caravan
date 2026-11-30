@@ -3,6 +3,7 @@ package dev.baitursinov.caravan.test;
 import dev.baitursinov.caravan.entity.EntityReference;
 import dev.baitursinov.caravan.event.Event;
 import dev.baitursinov.caravan.event.consumer.EventConsumer;
+import dev.baitursinov.caravan.event.consumer.handler.HandlerGroupEventConsumers;
 import dev.baitursinov.caravan.event.producer.DuplicateEventProductionException;
 import dev.baitursinov.caravan.event.producer.EventProductionException;
 import dev.baitursinov.caravan.event.producer.SequencedEventProducer;
@@ -19,6 +20,7 @@ import java.time.Duration;
 import java.time.ZonedDateTime;
 import java.util.UUID;
 
+import static dev.baitursinov.caravan.event.consumer.handler.EventHandler.DEFAULT_GROUP;
 import static dev.baitursinov.caravan.test.event.registration.TestEntityEventsConfiguration.ANOTHER_TEST_EVENT;
 import static dev.baitursinov.caravan.test.event.registration.TestEntityEventsConfiguration.TEST_ENTITY;
 import static dev.baitursinov.caravan.test.event.registration.TestEntityEventsConfiguration.TEST_EVENT;
@@ -32,7 +34,7 @@ class EventDrivenSetupTest extends AbstractSpringBootTest {
   SequencedEventProducer eventProducer;
 
   @Autowired
-  EventConsumer eventConsumer;
+  HandlerGroupEventConsumers handlerGroupEventConsumers;
 
   @Autowired
   InterestingTestFieldSavingEventHandler interestingTestFieldSavingEventHandler;
@@ -123,7 +125,7 @@ class EventDrivenSetupTest extends AbstractSpringBootTest {
         .payload(testEventPayload)
         .build();
 
-    eventConsumer.consume(event);
+    defaultGroupEventConsumer().consume(event);
 
     assertThat(interestingTestFieldSavingEventHandler.getSavedFields())
         .doesNotContain(testEventFieldValue);
@@ -219,8 +221,12 @@ class EventDrivenSetupTest extends AbstractSpringBootTest {
         .payload(testEventPayload)
         .build();
 
-    eventConsumer.consume(event);
+    defaultGroupEventConsumer().consume(event);
 
     assertThat(unsureTestFieldSavingEventHandler.getSavedFields()).isEmpty();
+  }
+
+  private EventConsumer defaultGroupEventConsumer() {
+    return handlerGroupEventConsumers.consumerOf(DEFAULT_GROUP);
   }
 }

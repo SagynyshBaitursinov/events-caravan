@@ -87,10 +87,10 @@ caravan:
         dynamo-db:
           table-name: my-app_entity-stream   # absent by default: entity stream is off unless this is set
     messaging: # only with the SQS starter
-      queue-name-prefix: my-app       # queues are named {prefix}_{entityName}
-      subscribed-entities:
-        - calculator
+      queue-name-prefix: my-app       # queues are named {prefix}_{entityName}, or {prefix}_{groupName}_{entityName} for handler groups
       graceful-shutdown-seconds: 10   # set 0 for immediate shutdown
+      subscribed-entities:            # entities every handler group polls a queue for, unless overridden in groups
+        - calculator
       concurrency: 10                 # max in-flight messages per queue
       max-poll-size: 10               # max messages requested per poll
       min-poll-size: 3                # min free capacity worth polling for
@@ -100,15 +100,24 @@ caravan:
         max-batch-size: 10
         period-seconds: 1
         concurrency: 3
+      groups: # overrides per handler group, keyed by group name; absent by default
+        projections:
+          subscribed-entities: [ order ]  # any property above except queue-name-prefix and graceful-shutdown-seconds
+          concurrency: 3
 ```
 
 > [!NOTE]
-> All values except the table names, `queue-name-prefix` and `subscribed-entities` properties are shown at their
+> `subscribed-entities` and the polling properties are the defaults of every
+> [handler group](guide/05-handler-groups.md). An entry under `groups` overrides any of them for one
+> group, each property it leaves out keeping its default.
+
+> [!NOTE]
+> All values except the table names, `queue-name-prefix`, `subscribed-entities` and `groups` properties are shown at their
 > defaults and can be omitted. `event-store.dynamo-db.table-name` turns the DynamoDB event store (and with it the
 > `SequencedEventWriter` and event sourcing) on, so a purely consuming application may use the DynamoDB starter for the
 > entity stream alone. Configuring it while the application supplies its own `SequencedEventWriter` fails startup, as
 > two writers are then available. `entity-stream.dynamo-db.table-name` has no default: it is what turns the optional
-> [Entity-stream](guide/05-entity-stream.md) on. Likewise `snapshot-store.dynamo-db.table-name` turns the snapshot store
+> [Entity-stream](guide/06-entity-stream.md) on. Likewise `snapshot-store.dynamo-db.table-name` turns the snapshot store
 > on; it is required only when [snapshot takers](guide/03-repositories-and-snapshots.md#set-up-optional-snapshot-takers)
 > are declared, and startup fails if they are declared without it. The same goes for `EntityStreamRegistration` beans
 > declared without an entity-stream table name.
@@ -121,7 +130,7 @@ caravan:
 
 Events-caravan provides no infrastructure, and is infrastructure-agnostic. An environment deploying the reference
 implementation based on AWS must provide: the events DynamoDB table, plus the snapshots DynamoDB table if snapshot takers
-are declared, and the entity-stream DynamoDB table if [Entity-Stream](guide/05-entity-stream.md) is enabled. The events table should have
+are declared, and the entity-stream DynamoDB table if [Entity-Stream](guide/06-entity-stream.md) is enabled. The events table should have
 `NEW_IMAGE` stream enabled, for which a `Node.js` based Lambda code is provided, which can be used as a reference for
 publishing events. It's used for integration-tests as well. The Lambda code itself is documented in
 the [Lambda's README](../dynamodb-sqs-events-publisher-lambda/README.md).

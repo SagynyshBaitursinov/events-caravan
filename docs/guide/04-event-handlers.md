@@ -29,5 +29,10 @@ public class NumberAddedHandler implements EventHandler<NumberCarryingPayload> {
 >- Handlers receive both sequenced and unsequenced events. When deduplicating, tell them apart by `eventReference()`:
    > a `SequencedEventReference` carries a `sequenceNumber`, an `UnsequencedEventReference` a `naturalKey`.
 
+## Handler groups
+
+Every handler belongs to the `default` group unless it overrides `group()`. Groups isolate handlers from each other's
+failures and consumption rate, each polling its own queues. See [Handler groups](05-handler-groups.md).
+
 ---
-Previous: [Repositories and snapshots](03-repositories-and-snapshots.md) · Next: [Entity-stream](05-entity-stream.md)
+Previous: [Repositories and snapshots](03-repositories-and-snapshots.md) · Next: [Handler groups](05-handler-groups.md)

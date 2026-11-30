@@ -26,11 +26,11 @@ caravan:
         topic-name-prefix: ${app.name}
     messaging:
       queue-name-prefix: ${app.name}
+      graceful-shutdown-seconds: 0
       subscribed-entities:
         - calculator
         - test-entity
         - number-addition-request
-      graceful-shutdown-seconds: 0
       concurrency: 20
       max-poll-size: 10
       min-poll-size: 3
