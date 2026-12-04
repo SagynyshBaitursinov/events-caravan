@@ -50,7 +50,8 @@ public class CaravanSqsAutoConfiguration {
 
     String queueNamePrefix = caravanQueuePollingConfigurationProperties.queueNamePrefix();
     if (queueNamePrefix == null || queueNamePrefix.isBlank()) {
-      throw new SqsQueuesSetupException("Queue name prefix must be present");
+      throw new SqsQueuesSetupException(
+          CaravanQueuePollingConfigurationProperties.PREFIX + ".queue-name-prefix must be present");
     }
 
     int gracefulShutdownSeconds = caravanQueuePollingConfigurationProperties.gracefulShutdownSeconds();

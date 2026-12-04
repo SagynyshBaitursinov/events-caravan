@@ -86,24 +86,29 @@ caravan:
       entity-stream:
         dynamo-db:
           table-name: my-app_entity-stream   # absent by default: entity stream is off unless this is set
-    messaging: # only with the SQS starter
-      queue-name-prefix: my-app       # queues are named {prefix}_{entityName}, or {prefix}_{groupName}_{entityName} for handler groups
-      graceful-shutdown-seconds: 10   # set 0 for immediate shutdown
-      subscribed-entities:            # entities every handler group polls a queue for, unless overridden in groups
-        - calculator
-      concurrency: 10                 # max in-flight messages per queue
-      max-poll-size: 10               # max messages requested per poll
-      min-poll-size: 3                # min free capacity worth polling for
-      pollers-count-cap: 0            # max poller threads per queue; 0 = derived from concurrency and max-poll-size
-      poll-wait-seconds: 10           # long-poll wait per request
-      deletion: # batching of consumed-message deletions
-        max-batch-size: 10
-        period-seconds: 1
-        concurrency: 3
-      groups: # overrides per handler group, keyed by group name; absent by default
-        projections:
-          subscribed-entities: [ order ]  # any property above except queue-name-prefix and graceful-shutdown-seconds
+    publishing:
+      sns: # only with the SNS starter
+        topic-name-prefix: my-app     # required; topics {prefix}_{entityName}, same prefix as the publisher Lambda's TOPIC_NAME_PREFIX
+    consuming:
+      sqs: # only with the SQS starter
+        queue-name-prefix: my-app       # queues are named {prefix}_{entityName}, or {prefix}_{groupName}_{entityName} for handler groups
+        graceful-shutdown-seconds: 10   # set 0 for immediate shutdown
+        subscribed-entities:            # entities every handler group polls a queue for, unless overridden in groups
+          - calculator
+        concurrency: 10                 # max in-flight messages per queue
+        max-poll-size: 10               # max messages requested per poll
+        min-poll-size: 3                # min free capacity worth polling for
+        pollers-count-cap: 0            # max poller threads per queue; 0 = derived from concurrency and max-poll-size
+        poll-wait-seconds: 10           # long-poll wait per request
+        deletion: # batching of consumed-message deletions
+          max-batch-size: 10
+          period-seconds: 1
           concurrency: 3
+        groups: # overrides per handler group, keyed by group name; absent by default
+          example-group: # any polling property except queue-name-prefix and graceful-shutdown-seconds can be overridden
+            subscribed-entities:
+              - order 
+            concurrency: 3
 ```
 
 > [!NOTE]
@@ -112,7 +117,7 @@ caravan:
 > group, each property it leaves out keeping its default.
 
 > [!NOTE]
-> All values except the table names, `queue-name-prefix`, `subscribed-entities` and `groups` properties are shown at their
+> All values except the table names, `topic-name-prefix`, `queue-name-prefix`, `subscribed-entities` and `groups` properties are shown at their
 > defaults and can be omitted. `event-store.dynamo-db.table-name` turns the DynamoDB event store (and with it the
 > `SequencedEventWriter` and event sourcing) on, so a purely consuming application may use the DynamoDB starter for the
 > entity stream alone. Configuring it while the application supplies its own `SequencedEventWriter` fails startup, as
@@ -128,12 +133,11 @@ caravan:
 
 ## Infrastructure
 
-Events-caravan provides no infrastructure, and is infrastructure-agnostic. An environment deploying the reference
-implementation based on AWS must provide: the events DynamoDB table, plus the snapshots DynamoDB table if snapshot takers
-are declared, and the entity-stream DynamoDB table if [Entity-Stream](guide/06-entity-stream.md) is enabled. The events table should have
-`NEW_IMAGE` stream enabled, for which a `Node.js` based Lambda code is provided, which can be used as a reference for
-publishing events. It's used for integration-tests as well. The Lambda code itself is documented in
-the [Lambda's README](../dynamodb-sqs-events-publisher-lambda/README.md).
+An environment deploying the reference implementation based on AWS must provide: the events DynamoDB table, 
+plus the snapshots DynamoDB table if snapshot takers are declared, and the entity-stream DynamoDB table if [Entity-Stream](guide/06-entity-stream.md) 
+is enabled. The events table should have `NEW_IMAGE` stream enabled, for which a `Node.js` based Lambda code is provided, 
+which can be used as a reference for publishing events. It's used for integration-tests as well. The Lambda code itself 
+is documented in the [Lambda's README](../dynamodb-sqs-events-publisher-lambda/README.md).
 
 > [!TIP]
 > For local development, `./local/env-up` provisions the entire pipeline (tables, stream, Lambda, topics, queues)

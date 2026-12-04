@@ -50,7 +50,7 @@ public record CaravanQueuePollingConfigurationProperties(@Nullable String queueN
                                                          @DefaultValue DeletionConfigurationProperties deletion,
                                                          @Nullable Map<String, HandlerGroupConfigurationProperties> groups) {
 
-  public static final String PREFIX = "caravan.event.messaging";
+  public static final String PREFIX = "caravan.event.consuming.sqs";
 
   /**
    * Configures how successfully consumed messages are batched before being deleted from their queue.

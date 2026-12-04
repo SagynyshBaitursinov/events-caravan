@@ -19,7 +19,7 @@ import java.util.Set;
  * consumer retrieved from this class.
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-public final class HandlerGroupEventConsumers  {
+public final class HandlerGroupEventConsumers {
 
   private final Map<String, EventConsumer> consumersByGroup;
 

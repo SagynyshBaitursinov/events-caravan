@@ -62,9 +62,9 @@ class CaravanSqsAutoConfigurationTest {
       .withConfiguration(autoConfigurations)
       .withUserConfiguration(ApplicationConfiguration.class)
       .withPropertyValues(
-          "caravan.event.messaging.queue-name-prefix=test-app",
-          "caravan.event.messaging.subscribed-entities=calculator",
-          "caravan.event.messaging.graceful-shutdown-seconds=0");
+          "caravan.event.consuming.sqs.queue-name-prefix=test-app",
+          "caravan.event.consuming.sqs.subscribed-entities=calculator",
+          "caravan.event.consuming.sqs.graceful-shutdown-seconds=0");
 
   /**
    * An {@link SqsClient} resolving each queue name to a URL ending with it, and receiving no
@@ -152,8 +152,8 @@ class CaravanSqsAutoConfigurationTest {
         .withConfiguration(autoConfigurations)
         .withUserConfiguration(ApplicationConfigurationWithoutSqsClient.class)
         .withPropertyValues(
-            "caravan.event.messaging.queue-name-prefix=test-app",
-            "caravan.event.messaging.subscribed-entities=calculator")
+            "caravan.event.consuming.sqs.queue-name-prefix=test-app",
+            "caravan.event.consuming.sqs.subscribed-entities=calculator")
         .run(context -> assertThat(context).hasFailed());
   }
 
@@ -185,7 +185,7 @@ class CaravanSqsAutoConfigurationTest {
   @Test
   void shouldFailWhenGracefulShutdownSecondsValueIsNegative() {
     contextRunner
-        .withPropertyValues("caravan.event.messaging.graceful-shutdown-seconds=-1")
+        .withPropertyValues("caravan.event.consuming.sqs.graceful-shutdown-seconds=-1")
         .run(context -> assertThat(context).hasFailed());
   }
 
@@ -194,7 +194,7 @@ class CaravanSqsAutoConfigurationTest {
     new ApplicationContextRunner()
         .withConfiguration(autoConfigurations)
         .withUserConfiguration(ApplicationConfigurationWithNoSubscribedQueues.class)
-        .withPropertyValues("caravan.event.messaging.queue-name-prefix=test-app")
+        .withPropertyValues("caravan.event.consuming.sqs.queue-name-prefix=test-app")
         .run(context -> {
           var sqsClient = context.getBean(SqsClient.class);
           var lifecycle = context.getBean(SmartLifecycle.class);
@@ -212,8 +212,8 @@ class CaravanSqsAutoConfigurationTest {
         .withBean(EventDeserializer.class, () -> mock(EventDeserializer.class))
         .withBean(EntityEventsRegistration.class, () -> new EntityEventsRegistration("calculator", Map.of()))
         .withPropertyValues(
-            "caravan.event.messaging.queue-name-prefix=test-app",
-            "caravan.event.messaging.subscribed-entities=calculator")
+            "caravan.event.consuming.sqs.queue-name-prefix=test-app",
+            "caravan.event.consuming.sqs.subscribed-entities=calculator")
         .run(context -> {
           assertThat(context).hasNotFailed();
           verify(context.getBean(SqsClient.class), never()).getQueueUrl(any(GetQueueUrlRequest.class));
@@ -225,7 +225,7 @@ class CaravanSqsAutoConfigurationTest {
     new ApplicationContextRunner()
         .withConfiguration(autoConfigurations)
         .withUserConfiguration(ApplicationConfiguration.class)
-        .withPropertyValues("caravan.event.messaging.queue-name-prefix=test-app")
+        .withPropertyValues("caravan.event.consuming.sqs.queue-name-prefix=test-app")
         .run(context -> assertThat(context).getFailure()
             .rootCause()
             .isInstanceOf(SqsQueuesSetupException.class)
@@ -238,7 +238,7 @@ class CaravanSqsAutoConfigurationTest {
     new ApplicationContextRunner()
         .withConfiguration(autoConfigurations)
         .withBean(SqsClient.class, () -> mock(SqsClient.class))
-        .withPropertyValues("caravan.event.messaging.queue-name-prefix=test-app")
+        .withPropertyValues("caravan.event.consuming.sqs.queue-name-prefix=test-app")
         .run(context -> assertThat(context).getFailure()
             .rootCause()
             .hasMessageContaining(EventDeserializer.class.getName()));
@@ -267,9 +267,9 @@ class CaravanSqsAutoConfigurationTest {
             List.of(new EntityEventsRegistration("calculator", Map.of()))))
         .withBean(EventHandlerGroups.RecordingHandler.class, () -> new EventHandlerGroups.RecordingHandler(EventHandler.DEFAULT_GROUP))
         .withPropertyValues(
-            "caravan.event.messaging.queue-name-prefix=test-app",
-            "caravan.event.messaging.subscribed-entities=calculator",
-            "caravan.event.messaging.graceful-shutdown-seconds=0")
+            "caravan.event.consuming.sqs.queue-name-prefix=test-app",
+            "caravan.event.consuming.sqs.subscribed-entities=calculator",
+            "caravan.event.consuming.sqs.graceful-shutdown-seconds=0")
         .run(context -> {
           assertThat(context).hasNotFailed();
           verify(context.getBean(SqsClient.class)).getQueueUrl(
@@ -288,7 +288,7 @@ class CaravanSqsAutoConfigurationTest {
   @Test
   void failsWhenSubscribedEntityIsNotRegistered() {
     contextRunner
-        .withPropertyValues("caravan.event.messaging.subscribed-entities=calculator,unregistered-entity")
+        .withPropertyValues("caravan.event.consuming.sqs.subscribed-entities=calculator,unregistered-entity")
         .run(context -> assertThat(context).getFailure()
             .rootCause()
             .isInstanceOf(SqsQueuesSetupException.class)
@@ -328,7 +328,7 @@ class CaravanSqsAutoConfigurationTest {
     }
 
     ApplicationContextRunner projectionsContextRunner = contextRunner
-        .withPropertyValues("caravan.event.messaging.groups.projections.subscribed-entities=calculator")
+        .withPropertyValues("caravan.event.consuming.sqs.groups.projections.subscribed-entities=calculator")
         .withBean(RecordingHandler.class, () -> new RecordingHandler(PROJECTIONS));
 
     @Test
@@ -373,10 +373,10 @@ class CaravanSqsAutoConfigurationTest {
       new ApplicationContextRunner()
           .withConfiguration(autoConfigurations)
           .withPropertyValues(
-              "caravan.event.messaging.queue-name-prefix=test-app",
-              "caravan.event.messaging.subscribed-entities=calculator",
-              "caravan.event.messaging.graceful-shutdown-seconds=0")
-          .withPropertyValues("caravan.event.messaging.groups.projections.subscribed-entities=calculator")
+              "caravan.event.consuming.sqs.queue-name-prefix=test-app",
+              "caravan.event.consuming.sqs.subscribed-entities=calculator",
+              "caravan.event.consuming.sqs.graceful-shutdown-seconds=0")
+          .withPropertyValues("caravan.event.consuming.sqs.groups.projections.subscribed-entities=calculator")
           .withBean(EntityEventsRegistration.class, () -> new EntityEventsRegistration("calculator", Map.of()))
           .withBean(SqsClient.class, () -> sqsClient)
           .withBean(EventDeserializer.class, () -> eventDeserializer)
@@ -418,7 +418,7 @@ class CaravanSqsAutoConfigurationTest {
           mock(EventDeserializer.class));
 
       contextRunner
-          .withPropertyValues("caravan.event.messaging.groups.projections.subscribed-entities=calculator")
+          .withPropertyValues("caravan.event.consuming.sqs.groups.projections.subscribed-entities=calculator")
           .withBean(HandlerGroupEventMessageConsumers.class, () -> ownMessageConsumers)
           .run(context -> {
             assertThat(context).hasNotFailed();
@@ -435,10 +435,10 @@ class CaravanSqsAutoConfigurationTest {
       contextRunner
           .withBean(RecordingHandler.class, () -> new RecordingHandler(PROJECTIONS))
           .withPropertyValues(
-              "caravan.event.messaging.groups.projections.concurrency=1",
-              "caravan.event.messaging.groups.projections.max-poll-size=1",
-              "caravan.event.messaging.groups.projections.min-poll-size=1",
-              "caravan.event.messaging.groups.projections.poll-wait-seconds=1")
+              "caravan.event.consuming.sqs.groups.projections.concurrency=1",
+              "caravan.event.consuming.sqs.groups.projections.max-poll-size=1",
+              "caravan.event.consuming.sqs.groups.projections.min-poll-size=1",
+              "caravan.event.consuming.sqs.groups.projections.poll-wait-seconds=1")
           .run(context -> {
             var sqsClient = context.getBean(SqsClient.class);
             var lifecycle = context.getBean(SmartLifecycle.class);
@@ -486,7 +486,7 @@ class CaravanSqsAutoConfigurationTest {
       new ApplicationContextRunner()
           .withConfiguration(autoConfigurations)
           .withUserConfiguration(ApplicationConfiguration.class)
-          .withPropertyValues("caravan.event.messaging.queue-name-prefix=test-app")
+          .withPropertyValues("caravan.event.consuming.sqs.queue-name-prefix=test-app")
           .withBean(RecordingHandler.class, () -> new RecordingHandler(PROJECTIONS))
           .run(context -> assertThat(context).getFailure()
               .rootCause()
@@ -503,8 +503,8 @@ class CaravanSqsAutoConfigurationTest {
           .withBean(EventDeserializer.class, () -> mock(EventDeserializer.class))
           .withBean(EntityEventsRegistration.class, () -> new EntityEventsRegistration("calculator", Map.of()))
           .withPropertyValues(
-              "caravan.event.messaging.queue-name-prefix=test-app",
-              "caravan.event.messaging.groups.default.subscribed-entities=calculator")
+              "caravan.event.consuming.sqs.queue-name-prefix=test-app",
+              "caravan.event.consuming.sqs.groups.default.subscribed-entities=calculator")
           .run(context -> assertThat(context).getFailure()
               .rootCause()
               .isInstanceOf(SqsQueuesSetupException.class)
@@ -514,7 +514,7 @@ class CaravanSqsAutoConfigurationTest {
     @Test
     void failsWhenOverriddenGroupHasNoHandlers() {
       contextRunner
-          .withPropertyValues("caravan.event.messaging.groups.projections.subscribed-entities=calculator")
+          .withPropertyValues("caravan.event.consuming.sqs.groups.projections.subscribed-entities=calculator")
           .run(context -> assertThat(context).getFailure()
               .rootCause()
               .isInstanceOf(SqsQueuesSetupException.class)
@@ -524,7 +524,7 @@ class CaravanSqsAutoConfigurationTest {
     @Test
     void overridesWithoutEntitiesKeepDefaultEntities() {
       contextRunner
-          .withPropertyValues("caravan.event.messaging.groups.projections.concurrency=5")
+          .withPropertyValues("caravan.event.consuming.sqs.groups.projections.concurrency=5")
           .withBean(RecordingHandler.class, () -> new RecordingHandler(PROJECTIONS))
           .run(context -> {
             assertThat(context).hasNotFailed();
@@ -539,8 +539,8 @@ class CaravanSqsAutoConfigurationTest {
           .withConfiguration(autoConfigurations)
           .withUserConfiguration(ApplicationConfiguration.class)
           .withPropertyValues(
-              "caravan.event.messaging.queue-name-prefix=test-app",
-              "caravan.event.messaging.groups.projections.concurrency=5")
+              "caravan.event.consuming.sqs.queue-name-prefix=test-app",
+              "caravan.event.consuming.sqs.groups.projections.concurrency=5")
           .withBean(RecordingHandler.class, () -> new RecordingHandler(PROJECTIONS))
           .run(context -> assertThat(context).getFailure()
               .rootCause()
@@ -554,9 +554,9 @@ class CaravanSqsAutoConfigurationTest {
           .withConfiguration(autoConfigurations)
           .withUserConfiguration(ApplicationConfiguration.class)
           .withPropertyValues(
-              "caravan.event.messaging.queue-name-prefix=test-app",
-              "caravan.event.messaging.graceful-shutdown-seconds=0",
-              "caravan.event.messaging.groups.default.subscribed-entities=calculator")
+              "caravan.event.consuming.sqs.queue-name-prefix=test-app",
+              "caravan.event.consuming.sqs.graceful-shutdown-seconds=0",
+              "caravan.event.consuming.sqs.groups.default.subscribed-entities=calculator")
           .run(context -> {
             assertThat(context).hasNotFailed();
             verify(context.getBean(SqsClient.class)).getQueueUrl(
@@ -569,7 +569,7 @@ class CaravanSqsAutoConfigurationTest {
       contextRunner
           .withBean("otherEntityRegistration", EntityEventsRegistration.class,
               () -> new EntityEventsRegistration("other", Map.of()))
-          .withPropertyValues("caravan.event.messaging.groups.default.subscribed-entities=other")
+          .withPropertyValues("caravan.event.consuming.sqs.groups.default.subscribed-entities=other")
           .run(context -> {
             assertThat(context).hasNotFailed();
             var sqsClient = context.getBean(SqsClient.class);
@@ -582,7 +582,7 @@ class CaravanSqsAutoConfigurationTest {
     void failsWhenGroupSubscribesToUnregisteredEntity() {
       contextRunner
           .withBean(RecordingHandler.class, () -> new RecordingHandler(PROJECTIONS))
-          .withPropertyValues("caravan.event.messaging.groups.projections.subscribed-entities=unregistered-entity")
+          .withPropertyValues("caravan.event.consuming.sqs.groups.projections.subscribed-entities=unregistered-entity")
           .run(context -> assertThat(context).getFailure()
               .rootCause()
               .isInstanceOf(SqsQueuesSetupException.class)
@@ -604,7 +604,7 @@ class CaravanSqsAutoConfigurationTest {
     void overridesGroupWithMixedCaseName() {
       contextRunner
           .withBean(RecordingHandler.class, () -> new RecordingHandler("myProjections"))
-          .withPropertyValues("caravan.event.messaging.groups.myProjections.subscribed-entities=other")
+          .withPropertyValues("caravan.event.consuming.sqs.groups.myProjections.subscribed-entities=other")
           .withBean("otherEntityRegistration", EntityEventsRegistration.class,
               () -> new EntityEventsRegistration("other", Map.of()))
           .run(context -> {
@@ -617,7 +617,7 @@ class CaravanSqsAutoConfigurationTest {
     @Test
     void failsWhenOverriddenPollingPropertiesOfGroupAreInvalid() {
       projectionsContextRunner
-          .withPropertyValues("caravan.event.messaging.groups.projections.min-poll-size=20")
+          .withPropertyValues("caravan.event.consuming.sqs.groups.projections.min-poll-size=20")
           .run(context -> assertThat(context).getFailure()
               .hasStackTraceContaining("Invalid polling properties of handler group projections")
               .hasStackTraceContaining("minPollSize cannot be greater than"));
@@ -640,7 +640,7 @@ class CaravanSqsAutoConfigurationTest {
       projectionsContextRunner
           .withBean("projectionsCalculatorRegistration", EntityEventsRegistration.class,
               () -> new EntityEventsRegistration("projections_calculator", Map.of()))
-          .withPropertyValues("caravan.event.messaging.subscribed-entities=projections_calculator")
+          .withPropertyValues("caravan.event.consuming.sqs.subscribed-entities=projections_calculator")
           .run(context -> assertThat(context).getFailure()
               .rootCause()
               .isInstanceOf(SqsQueuesSetupException.class)
@@ -654,7 +654,7 @@ class CaravanSqsAutoConfigurationTest {
     ApplicationContextRunner propertiesContextRunner = new ApplicationContextRunner()
         .withConfiguration(autoConfigurations)
         .withUserConfiguration(ApplicationConfigurationWithNoSubscribedQueues.class)
-        .withPropertyValues("caravan.event.messaging.queue-name-prefix=test-app");
+        .withPropertyValues("caravan.event.consuming.sqs.queue-name-prefix=test-app");
 
     @Test
     void appliesDefaultsWhenNothingIsConfigured() {
@@ -681,15 +681,15 @@ class CaravanSqsAutoConfigurationTest {
     void bindsConfiguredValues() {
       propertiesContextRunner
           .withPropertyValues(
-              "caravan.event.messaging.concurrency=25",
-              "caravan.event.messaging.max-poll-size=15",
-              "caravan.event.messaging.min-poll-size=2",
-              "caravan.event.messaging.pollers-count-cap=12",
-              "caravan.event.messaging.poll-wait-seconds=7",
-              "caravan.event.messaging.graceful-shutdown-seconds=17",
-              "caravan.event.messaging.deletion.max-batch-size=7",
-              "caravan.event.messaging.deletion.period-seconds=9",
-              "caravan.event.messaging.deletion.concurrency=2")
+              "caravan.event.consuming.sqs.concurrency=25",
+              "caravan.event.consuming.sqs.max-poll-size=15",
+              "caravan.event.consuming.sqs.min-poll-size=2",
+              "caravan.event.consuming.sqs.pollers-count-cap=12",
+              "caravan.event.consuming.sqs.poll-wait-seconds=7",
+              "caravan.event.consuming.sqs.graceful-shutdown-seconds=17",
+              "caravan.event.consuming.sqs.deletion.max-batch-size=7",
+              "caravan.event.consuming.sqs.deletion.period-seconds=9",
+              "caravan.event.consuming.sqs.deletion.concurrency=2")
           .run(context ->
               assertThat(context).getBean(CaravanQueuePollingConfigurationProperties.class)
                   .satisfies(properties -> {
@@ -712,13 +712,13 @@ class CaravanSqsAutoConfigurationTest {
       new ApplicationContextRunner()
           .withUserConfiguration(ConfigurationPropertiesOnly.class)
           .withPropertyValues(
-              "caravan.event.messaging.subscribed-entities=calculator",
-              "caravan.event.messaging.concurrency=25",
-              "caravan.event.messaging.deletion.max-batch-size=7",
-              "caravan.event.messaging.groups.projections.subscribed-entities=order,customer",
-              "caravan.event.messaging.groups.projections.concurrency=4",
-              "caravan.event.messaging.groups.projections.deletion.period-seconds=5",
-              "caravan.event.messaging.groups.audit.poll-wait-seconds=3")
+              "caravan.event.consuming.sqs.subscribed-entities=calculator",
+              "caravan.event.consuming.sqs.concurrency=25",
+              "caravan.event.consuming.sqs.deletion.max-batch-size=7",
+              "caravan.event.consuming.sqs.groups.projections.subscribed-entities=order,customer",
+              "caravan.event.consuming.sqs.groups.projections.concurrency=4",
+              "caravan.event.consuming.sqs.groups.projections.deletion.period-seconds=5",
+              "caravan.event.consuming.sqs.groups.audit.poll-wait-seconds=3")
           .run(context ->
               assertThat(context).getBean(CaravanQueuePollingConfigurationProperties.class)
                   .satisfies(properties -> {

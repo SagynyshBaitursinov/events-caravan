@@ -24,18 +24,19 @@ caravan:
     publishing:
       sns:
         topic-name-prefix: ${app.name}
-    messaging:
-      queue-name-prefix: ${app.name}
-      graceful-shutdown-seconds: 0
-      subscribed-entities:
-        - calculator
-        - test-entity
-        - number-addition-request
-      concurrency: 20
-      max-poll-size: 10
-      min-poll-size: 3
-      poll-wait-seconds: 5
-      deletion:
-        max-batch-size: 10
-        period-seconds: 1
-        concurrency: 2
+    consuming:
+      sqs:
+        queue-name-prefix: ${app.name}
+        graceful-shutdown-seconds: 0
+        subscribed-entities:
+          - calculator
+          - test-entity
+          - number-addition-request
+        concurrency: 20
+        max-poll-size: 10
+        min-poll-size: 3
+        poll-wait-seconds: 5
+        deletion:
+          max-batch-size: 10
+          period-seconds: 1
+          concurrency: 2

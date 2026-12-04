@@ -63,25 +63,26 @@ EventConsumerDecorator handlerGroupLoggingContext() {
 ## With the SQS starter
 
 Every group a handler names is polled, and only those: without handlers, an application polls no queues. The
-`caravan.event.messaging.subscribed-entities` and polling properties are the defaults of every group. An entry under
-`caravan.event.messaging.groups`, keyed by the group name, overrides any of them for one group; every property it
+`caravan.event.consuming.sqs.subscribed-entities` and polling properties are the defaults of every group. An entry under
+`caravan.event.consuming.sqs.groups`, keyed by the group name, overrides any of them for one group; every property it
 leaves out keeps its default:
 
 ```yaml
 caravan:
   event:
-    messaging:
-      queue-name-prefix: my-app
-      subscribed-entities: [ calculator ]          # every group, unless overridden
-      concurrency: 10                              # every group, unless overridden
-      groups:
-        projections:
-          subscribed-entities: [ order, customer ] # replaces the default entities
-          concurrency: 3
-          deletion:
-            max-batch-size: 5                      # other deletion properties keep their defaults
-        default:                                   # the default group can be overridden too
-          concurrency: 20
+    consuming:
+      sqs:
+        queue-name-prefix: my-app
+        subscribed-entities: [ calculator ]          # every group, unless overridden
+        concurrency: 10                              # every group, unless overridden
+        groups:
+          projections:
+            subscribed-entities: [ order, customer ] # replaces the default entities
+            concurrency: 3
+            deletion:
+              max-batch-size: 5                      # other deletion properties keep their defaults
+          default:                                   # the default group can be overridden too
+            concurrency: 20
 ```
 
 `queue-name-prefix` and `graceful-shutdown-seconds` apply to all groups and cannot be overridden.
@@ -99,12 +100,12 @@ creating queues the group does not need.
 
 ### Environment variables
 
-Environment variables, such as `CARAVAN_EVENT_MESSAGING_GROUPS_PROJECTIONS_CONCURRENCY`, can override only groups whose
+Environment variables, such as `CARAVAN_EVENT_CONSUMING_SQS_GROUPS_PROJECTIONS_CONCURRENCY`, can override only groups whose
 names are lowercase and contain no `-`, as Spring Boot lowercases their keys and reads `_` as a separator:
 
-- A variable for a group with `-`, such as `CARAVAN_EVENT_MESSAGING_GROUPS_READ_MODELS_CONCURRENCY` for `read-models`,
+- A variable for a group with `-`, such as `CARAVAN_EVENT_CONSUMING_SQS_GROUPS_READ_MODELS_CONCURRENCY` for `read-models`,
   is ignored without failing startup.
-- A variable spelling such a group without `_`, such as `CARAVAN_EVENT_MESSAGING_GROUPS_READMODELS_CONCURRENCY`, or one
+- A variable spelling such a group without `_`, such as `CARAVAN_EVENT_CONSUMING_SQS_GROUPS_READMODELS_CONCURRENCY`, or one
   for a mixed-case group, such as `myProjections`, overrides a group of the lowercased name (`readmodels`,
   `myprojections`), which has no handlers, and so fails startup.
 
