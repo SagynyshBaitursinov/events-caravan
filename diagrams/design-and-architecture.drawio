@@ -1,4 +1,4 @@
-<mxfile host="app.diagrams.net" pages="5">
+<mxfile host="app.diagrams.net" pages="6">
   <diagram id="event-sourcing-and-storage" name="Event sourcing and storage">
     <mxGraphModel dx="1224" dy="648" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="826" background="light-dark(#FFFFFF,#121212)" math="0" shadow="0">
       <root>
@@ -178,6 +178,92 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="s8" edge="1" parent="1" source="err" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;strokeColor=#b85450;labelBackgroundColor=#ffffff;" target="dlq" value="permanently failing">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="handler-groups" name="Handler groups">
+    <mxGraphModel dx="1224" dy="648" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="826" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="sns" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="&lt;b&gt;SNS topic&lt;/b&gt;" vertex="1">
+          <mxGeometry height="70" width="200" x="20" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="qDefault" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="&lt;b&gt;SQS queue&lt;/b&gt; my-app_order&lt;br&gt;group &lt;b&gt;&quot;default&quot;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="240" x="330" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="qProjections" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="&lt;b&gt;SQS queue&lt;/b&gt; my-app_projections_order&lt;br&gt;group &lt;b&gt;&quot;projections&quot;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="240" x="332" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="qBilling" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" value="&lt;b&gt;SQS queue&lt;/b&gt; my-app_billing_order&lt;br&gt;group&lt;b&gt; &quot;billing&quot;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="240" x="330" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="cDefault" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Queue polling&lt;/b&gt; +&lt;br&gt;&lt;b&gt;HandlerBasedEventConsumer&lt;/b&gt;&lt;br&gt;of group default" vertex="1">
+          <mxGeometry height="70" width="220" x="660" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="cProjections" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Queue polling&lt;/b&gt; +&lt;br&gt;&lt;b&gt;HandlerBasedEventConsumer&lt;/b&gt;&lt;br&gt;of group projections" vertex="1">
+          <mxGeometry height="70" width="220" x="660" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="cBilling" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;Queue polling&lt;/b&gt; +&lt;br&gt;&lt;b&gt;HandlerBasedEventConsumer&lt;/b&gt;&lt;br&gt;of group billing" vertex="1">
+          <mxGeometry height="70" width="220" x="660" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="hDefault" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;NotificationHandler&lt;/b&gt;&lt;br&gt;&lt;b&gt;AuditLogHandler&lt;/b&gt;&lt;br&gt;group() not overridden" vertex="1">
+          <mxGeometry height="70" width="200" x="950" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="hProjections" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;OrderProjectionHandler&lt;/b&gt;&lt;br&gt;&lt;b&gt;OrderSummaryHandler&lt;/b&gt;&lt;br&gt;group() = &quot;projections&quot;" vertex="1">
+          <mxGeometry height="70" width="200" x="950" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="hBilling" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="&lt;b&gt;InvoiceHandler&lt;/b&gt;&lt;br&gt;&lt;b&gt;PaymentReminderHandler&lt;/b&gt;&lt;br&gt;group() = &quot;billing&quot;" vertex="1">
+          <mxGeometry height="70" width="200" x="950" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="isolationNote" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#fff2cc;strokeColor=#d6b656;size=16;align=left;spacing=8;" value="&lt;b&gt;Failure isolation&lt;/b&gt;&lt;br&gt;Each group gets its own copy of every event. If a projections handler throws, only the message in my-app_projections_order is redelivered; the default and billing groups are not affected." vertex="1">
+          <mxGeometry height="100" width="520" x="20" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="namingNote" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#fff2cc;strokeColor=#d6b656;size=16;align=left;spacing=8;" value="&lt;b&gt;Queue naming&lt;/b&gt;&lt;br&gt;default group: {queue-name-prefix}_{entity}&lt;br&gt;other groups: {queue-name-prefix}_{group}_{entity}&lt;br&gt;Per-group overrides: caravan.event.consuming.sqs.groups.&amp;lt;name&amp;gt;" vertex="1">
+          <mxGeometry height="100" width="560" x="590" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" edge="1" parent="1" source="sns" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="qDefault">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="298.6" y="315" />
+              <mxPoint x="298.6" y="130" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f2" edge="1" parent="1" source="sns" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;labelBackgroundColor=#ffffff;" target="qProjections" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f3" edge="1" parent="1" source="sns" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="qBilling">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="298.6" y="315" />
+              <mxPoint x="298.6" y="500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sjJ4DImjdGoy7u_tXxXq-1" connectable="0" parent="f3" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;" value="fan-out" vertex="1">
+          <mxGeometry relative="1" x="-0.7409" y="-4" as="geometry">
+            <mxPoint x="1" y="-4" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p1" edge="1" parent="1" source="qDefault" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;labelBackgroundColor=#ffffff;" target="cDefault" value="long-poll">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2" edge="1" parent="1" source="qProjections" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;labelBackgroundColor=#ffffff;" target="cProjections" value="long-poll">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3" edge="1" parent="1" source="qBilling" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;labelBackgroundColor=#ffffff;" target="cBilling" value="long-poll">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" edge="1" parent="1" source="cDefault" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="hDefault">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" edge="1" parent="1" source="cProjections" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="hProjections">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" edge="1" parent="1" source="cBilling" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" target="hBilling">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
