@@ -15,9 +15,7 @@ This approach has the following drawbacks:
 - CQRS query-model reflections cannot be re-built by retriggering `EventHandlers` for all historic events.
 - There's no built-in event-store in case if events across many entities need to be republished.
 
-Events-caravan ships a global stream of entity references to compensate;
-See [Set up an optional Entity-stream](guide/06-entity-stream.md).
-
+To mitigate the absence of a global stream of events, an external entity stream or a separate event store can be set up.
 ## 2. At-least-once, unordered delivery
 
 Events delivery to consumers is at-least _(not exactly)_ once and unordered. Consumers own idempotency and, if

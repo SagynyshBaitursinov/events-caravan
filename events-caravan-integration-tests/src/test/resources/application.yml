@@ -18,9 +18,6 @@ caravan:
         dynamo-db:
           table-name: ${app.name}_snapshots
           consistent-read: false
-      entity-stream:
-        dynamo-db:
-          table-name: ${app.name}_entity-stream
     publishing:
       sns:
         topic-name-prefix: ${app.name}

@@ -1,7 +1,6 @@
 # Roadmap
 
-1. Introduce a mechanism of iterating over [Entity-Stream](docs/guide/06-entity-stream.md) and re-building CQRS
-   query-models.
+1. Introduce a mechanism of re-building CQRS query-models.
 2. Introduce events flow traceability, metrics.
 3. Introduce Event versioning and upcasting mechanism.
 4. Develop adapters for PostgreSQL/ScyllaDB + Debezium + Kafka protocol.

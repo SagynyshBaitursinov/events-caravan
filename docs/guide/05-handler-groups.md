@@ -87,4 +87,4 @@ Each group polls one queue per subscribed entity: `{queue-name-prefix}_{entityNa
    > `deletion.concurrency` over all polled queues.
 
 ---
-Previous: [Event handlers](04-event-handlers.md) · Next: [Entity-stream](06-entity-stream.md)
+Previous: [Event handlers](04-event-handlers.md)

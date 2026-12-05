@@ -1,6 +1,5 @@
 package dev.baitursinov.caravan.autoconfigure.dynamodb;
 
-import dev.baitursinov.caravan.autoconfigure.CaravanEntityStreamAutoConfiguration;
 import dev.baitursinov.caravan.autoconfigure.CaravanEventProducersAutoConfiguration;
 import dev.baitursinov.caravan.autoconfigure.CaravanEventSourcingAutoConfiguration;
 import dev.baitursinov.caravan.event.EntityEventsRegistry;
@@ -12,9 +11,6 @@ import dev.baitursinov.caravan.event.sourcing.EventSourcingRepositoryContext;
 import dev.baitursinov.caravan.event.sourcing.EventStore;
 import dev.baitursinov.caravan.event.sourcing.dynamodb.DynamoDbBasedEventStore;
 import dev.baitursinov.caravan.event.sourcing.dynamodb.DynamoDbBasedSnapshotStore;
-import dev.baitursinov.caravan.event.sourcing.dynamodb.entity.stream.DynamoDbBasedEntityStreamWriter;
-import dev.baitursinov.caravan.event.sourcing.entity.stream.EntityStreamWriter;
-import dev.baitursinov.caravan.event.sourcing.entity.stream.EntityStreamWritingEventHandler;
 import dev.baitursinov.caravan.event.sourcing.snapshot.SnapshotDeserializer;
 import dev.baitursinov.caravan.event.sourcing.snapshot.SnapshotSerializer;
 import dev.baitursinov.caravan.event.sourcing.snapshot.SnapshotStore;
@@ -167,21 +163,6 @@ class CaravanDynamoDbAutoConfigurationTest {
           assertThat(context).hasNotFailed();
           assertThat(context).doesNotHaveBean(EventStore.class);
           assertThat(context).doesNotHaveBean(SnapshotStore.class);
-          assertThat(context).doesNotHaveBean(EntityStreamWriter.class);
-        });
-  }
-
-  @Test
-  void purelyConsumingApplicationMayWriteEntityStreamWithoutEventStore() {
-    new ApplicationContextRunner()
-        .withConfiguration(autoConfigurations)
-        .withConfiguration(AutoConfigurations.of(CaravanEntityStreamAutoConfiguration.class))
-        .withUserConfiguration(ApplicationConfiguration.class)
-        .withPropertyValues("caravan.event.sourcing.entity-stream.dynamo-db.table-name=test-app_entity-stream")
-        .run(context -> {
-          assertThat(context).hasNotFailed();
-          assertThat(context).doesNotHaveBean(EventStore.class);
-          assertThat(context).hasSingleBean(EntityStreamWritingEventHandler.class);
         });
   }
 
@@ -308,36 +289,6 @@ class CaravanDynamoDbAutoConfigurationTest {
   }
 
   @Test
-  void doesNotConfigureEntityStreamByDefault() {
-    contextRunner.run(context -> assertThat(context).doesNotHaveBean(DynamoDbBasedEntityStreamWriter.class));
-  }
-
-  @Test
-  void configuresEntityStreamWhenTableNameConfigured() {
-    contextRunner
-        .withPropertyValues("caravan.event.sourcing.entity-stream.dynamo-db.table-name=test-app_entity-stream")
-        .run(context -> assertThat(context).hasSingleBean(DynamoDbBasedEntityStreamWriter.class));
-  }
-
-  @Test
-  void bindsEntityStreamProperties() {
-    contextRunner
-        .withPropertyValues("caravan.event.sourcing.entity-stream.dynamo-db.table-name=test-app_entity-stream")
-        .run(context ->
-            assertThat(context).getBean(DynamoDbEntityStreamConfigurationProperties.class)
-                .satisfies(properties ->
-                    assertThat(properties.tableName()).isEqualTo("test-app_entity-stream")));
-  }
-
-  @Test
-  void entityStreamWritingHandlerIsBackedByDynamoDbEntityStream() {
-    contextRunner
-        .withConfiguration(AutoConfigurations.of(CaravanEntityStreamAutoConfiguration.class))
-        .withPropertyValues("caravan.event.sourcing.entity-stream.dynamo-db.table-name=test-app_entity-stream")
-        .run(context -> assertThat(context).hasSingleBean(EntityStreamWritingEventHandler.class));
-  }
-
-  @Test
   void eventSourcingIsBackedByDynamoDbStores() {
     contextRunner
         .withConfiguration(AutoConfigurations.of(
@@ -345,15 +296,5 @@ class CaravanDynamoDbAutoConfigurationTest {
             CaravanEventSourcingAutoConfiguration.class))
         .withBean(EntityEventsRegistry.class, () -> EntityEventsRegistry.createFor(List.of()))
         .run(context -> assertThat(context).hasSingleBean(EventSourcingRepositoryContext.class));
-  }
-
-  @Test
-  void applicationMaySupplyOwnEntityStreamWriter() {
-    var ownEntityStreamWriter = mock(EntityStreamWriter.class);
-
-    contextRunner
-        .withPropertyValues("caravan.event.sourcing.entity-stream.dynamo-db.table-name=test-app_entity-stream")
-        .withBean(EntityStreamWriter.class, () -> ownEntityStreamWriter)
-        .run(context -> assertThat(context).doesNotHaveBean(DynamoDbBasedEntityStreamWriter.class));
   }
 }

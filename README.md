@@ -29,8 +29,7 @@ Read the full [Philosophy in principles](docs/philosophy.md).
 
 ## Trade-offs you accept
 
-1. [No global sequence of events](docs/compromises.md#1-no-global-sequence-of-events), compensated by an optional
-   [Entity-stream](docs/guide/06-entity-stream.md).
+1. [No global sequence of events](docs/compromises.md#1-no-global-sequence-of-events).
 2. [At-least-once, unordered delivery](docs/compromises.md#2-at-least-once-unordered-delivery): handlers must be idempotent.
 3. [No cross-entity transactions are required](docs/compromises.md#3-no-cross-entity-transactions-are-required-from-adapters):  use Sagas where you need consistency
 4. [Loaded state may be stale](docs/compromises.md#4-loaded-state-may-be-stale): be aware and retry on `DuplicateEventProductionException`.
@@ -130,7 +129,7 @@ public class NumberAddedHandler implements EventHandler<NumberCarryingPayload> {
 }
 ```
 
-Follow the [User guide](#documentation) for more info on modules, external EventAppliers, Snapshots, Serialization and EntityStream.
+Follow the [User guide](#documentation) for more info on modules, external EventAppliers, Snapshots and Serialization.
 
 ## Documentation
 
@@ -144,7 +143,6 @@ Follow the [User guide](#documentation) for more info on modules, external Event
     3. [Repositories and snapshots](docs/guide/03-repositories-and-snapshots.md)
     4. [Event handlers](docs/guide/04-event-handlers.md)
     5. [Handler groups](docs/guide/05-handler-groups.md)
-    6. [Entity-stream](docs/guide/06-entity-stream.md)
 - [AWS reference implementation](docs/aws-reference-implementation.md): why AWS, substitutes, configuration
   properties, infrastructure
 - [When to choose Events-caravan over Axon](docs/comparison-axon.md)

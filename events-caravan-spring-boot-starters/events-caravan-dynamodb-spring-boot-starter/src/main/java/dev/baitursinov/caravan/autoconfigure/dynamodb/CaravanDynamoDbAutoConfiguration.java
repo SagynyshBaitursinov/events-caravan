@@ -1,6 +1,5 @@
 package dev.baitursinov.caravan.autoconfigure.dynamodb;
 
-import dev.baitursinov.caravan.autoconfigure.CaravanEntityStreamAutoConfiguration;
 import dev.baitursinov.caravan.autoconfigure.CaravanEventProducersAutoConfiguration;
 import dev.baitursinov.caravan.autoconfigure.CaravanEventSourcingAutoConfiguration;
 import dev.baitursinov.caravan.event.serialization.EventPayloadDeserializer;
@@ -8,8 +7,6 @@ import dev.baitursinov.caravan.event.serialization.EventPayloadSerializer;
 import dev.baitursinov.caravan.event.sourcing.EventStore;
 import dev.baitursinov.caravan.event.sourcing.dynamodb.DynamoDbBasedEventStore;
 import dev.baitursinov.caravan.event.sourcing.dynamodb.DynamoDbBasedSnapshotStore;
-import dev.baitursinov.caravan.event.sourcing.dynamodb.entity.stream.DynamoDbBasedEntityStreamWriter;
-import dev.baitursinov.caravan.event.sourcing.entity.stream.EntityStreamWriter;
 import dev.baitursinov.caravan.event.sourcing.snapshot.SnapshotDeserializer;
 import dev.baitursinov.caravan.event.sourcing.snapshot.SnapshotSerializer;
 import dev.baitursinov.caravan.event.sourcing.snapshot.SnapshotStore;
@@ -25,13 +22,11 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 @AutoConfiguration(
     before = {
         CaravanEventProducersAutoConfiguration.class,
-        CaravanEventSourcingAutoConfiguration.class,
-        CaravanEntityStreamAutoConfiguration.class
+        CaravanEventSourcingAutoConfiguration.class
     })
 @EnableConfigurationProperties({
     DynamoDbEventStoreConfigurationProperties.class,
-    DynamoDbSnapshotStoreConfigurationProperties.class,
-    DynamoDbEntityStreamConfigurationProperties.class
+    DynamoDbSnapshotStoreConfigurationProperties.class
 })
 public class CaravanDynamoDbAutoConfiguration {
 
@@ -78,17 +73,5 @@ public class CaravanDynamoDbAutoConfiguration {
         properties.consistentRead(),
         snapshotSerializer,
         snapshotDeserializer);
-  }
-
-  @Bean
-  @ConditionalOnProperty(prefix = DynamoDbEntityStreamConfigurationProperties.PREFIX, name = "table-name")
-  @ConditionalOnMissingBean(EntityStreamWriter.class)
-  public DynamoDbBasedEntityStreamWriter dynamoDbBasedEntityStream(
-      DynamoDbClient dynamoDbClient,
-      DynamoDbEntityStreamConfigurationProperties properties) {
-
-    log.info("Configuring DynamoDbBasedEntityStream on tableName={}", properties.tableName());
-
-    return new DynamoDbBasedEntityStreamWriter(dynamoDbClient, properties.tableName());
   }
 }

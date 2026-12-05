@@ -8,10 +8,10 @@ import dev.baitursinov.caravan.event.EventType;
 import dev.baitursinov.caravan.event.consumer.EventConsumer;
 import dev.baitursinov.caravan.event.consumer.handler.EventConsumerDecorator;
 import dev.baitursinov.caravan.event.consumer.handler.EventHandler;
-import dev.baitursinov.caravan.event.consumer.handler.HandlerGroupEventConsumers;
-import dev.baitursinov.caravan.event.consumer.handler.HandlerGroupEventMessageConsumers;
 import dev.baitursinov.caravan.event.consumer.handler.EventHandlerGroupRegistry;
 import dev.baitursinov.caravan.event.consumer.handler.EventHandlerSetupException;
+import dev.baitursinov.caravan.event.consumer.handler.HandlerGroupEventConsumers;
+import dev.baitursinov.caravan.event.consumer.handler.HandlerGroupEventMessageConsumers;
 import dev.baitursinov.caravan.event.producer.EventProductionException;
 import dev.baitursinov.caravan.event.producer.SequencedEventProducer;
 import dev.baitursinov.caravan.event.producer.SequencedEventWriter;
@@ -27,12 +27,6 @@ import dev.baitursinov.caravan.event.serialization.EventSerializer;
 import dev.baitursinov.caravan.event.sourcing.EventSourcedEntitySetupException;
 import dev.baitursinov.caravan.event.sourcing.EventSourcingRepositoryContext;
 import dev.baitursinov.caravan.event.sourcing.EventStore;
-import dev.baitursinov.caravan.event.sourcing.entity.stream.EntityStreamRegistration;
-import dev.baitursinov.caravan.event.sourcing.entity.stream.EntityStreamRegistrationException;
-import dev.baitursinov.caravan.event.sourcing.entity.stream.EntityStreamRegistry;
-import dev.baitursinov.caravan.event.sourcing.entity.stream.EntityStreamWriter;
-import dev.baitursinov.caravan.event.sourcing.entity.stream.EntityStreamWritingEventHandler;
-import dev.baitursinov.caravan.event.sourcing.entity.stream.TimeBucket;
 import dev.baitursinov.caravan.event.sourcing.snapshot.SnapshotDeserializer;
 import dev.baitursinov.caravan.event.sourcing.snapshot.SnapshotSerializer;
 import dev.baitursinov.caravan.event.sourcing.snapshot.SnapshotStore;
@@ -70,8 +64,7 @@ class CaravanAutoConfigurationTest {
       CaravanEventProducersAutoConfiguration.class,
       CaravanMessagePublishingAutoConfiguration.class,
       CaravanJacksonSerializationAutoConfiguration.class,
-      CaravanEventSourcingAutoConfiguration.class,
-      CaravanEntityStreamAutoConfiguration.class);
+      CaravanEventSourcingAutoConfiguration.class);
 
   ApplicationContextRunner contextRunner = new ApplicationContextRunner()
       .withConfiguration(autoConfigurations)
@@ -749,66 +742,6 @@ class CaravanAutoConfigurationTest {
               .rootCause()
               .isInstanceOf(EventHandlerSetupException.class)
               .hasMessageContaining(RecordingNumberHandler.class.getName()));
-    }
-  }
-
-  @Nested
-  class EntityStream {
-
-    @Test
-    void doesNotConfigureStreamWritingHandlerWithoutAnEntityStreamWriter() {
-      contextRunner.run(context ->
-          assertThat(context).doesNotHaveBean(EntityStreamWritingEventHandler.class));
-    }
-
-    @Test
-    void configuresStreamWritingHandlerWhenAnEntityStreamWriterIsPresent() {
-      var entityStreamWriter = mock(EntityStreamWriter.class);
-
-      contextRunner
-          .withBean(EntityStreamWriter.class, () -> entityStreamWriter)
-          .run(context -> assertThat(context).hasSingleBean(EntityStreamWritingEventHandler.class));
-    }
-
-    @Test
-    void buildsEntityStreamRegistryFromRegistrationBeans() {
-      var entityStreamWriter = mock(EntityStreamWriter.class);
-
-      contextRunner
-          .withBean(EntityStreamWriter.class, () -> entityStreamWriter)
-          .withBean(EntityStreamRegistration.class,
-              () -> new EntityStreamRegistration("calculator", TimeBucket.MONTHLY, 4))
-          .run(context ->
-              assertThat(context).getBean(EntityStreamRegistry.class)
-                  .satisfies(registry -> {
-                    assertThat(registry).isNotNull();
-                    assertThat(registry.registrationFor("calculator")).isPresent();
-                  }));
-    }
-
-    @Test
-    void failsWithEntityStreamRegistrationsButWithoutAnEntityStreamWriter() {
-      contextRunner
-          .withBean(EntityStreamRegistration.class,
-              () -> new EntityStreamRegistration("calculator", TimeBucket.MONTHLY, 4))
-          .run(context -> assertThat(context).getFailure()
-              .rootCause()
-              .isInstanceOf(EntityStreamRegistrationException.class)
-              .hasMessageContaining("no EntityStreamWriter is configured")
-              .hasMessageContaining("calculator"));
-    }
-
-    @Test
-    void applicationCanSupplyOwnStreamWritingHandler() {
-      var entityStreamWriter = mock(EntityStreamWriter.class);
-      var ownHandler = new EntityStreamWritingEventHandler(
-          mock(EntityStreamWriter.class), EntityStreamRegistry.createFor(List.of()));
-
-      contextRunner
-          .withBean(EntityStreamWriter.class, () -> entityStreamWriter)
-          .withBean(EntityStreamWritingEventHandler.class, () -> ownHandler)
-          .run(context ->
-              assertThat(context).getBean(EntityStreamWritingEventHandler.class).isSameAs(ownHandler));
     }
   }
 

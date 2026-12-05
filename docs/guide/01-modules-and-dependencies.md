@@ -2,13 +2,13 @@
 
 | Module                                      | Purpose                                                                                                                                                |
 |---------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| events-caravan-core                         | Core, technology-agnostic: entities, repositories, event registry, interfaces, Jackson serialization, event consumption and handlers, entity stream    |
-| events-caravan-dynamodb                     | `EventStore` + `SequencedEventWriter` + `SnapshotStore` + `EntityStreamWriter` implementations on DynamoDB, with partition slicing for long entity histories |
+| events-caravan-core                         | Core, technology-agnostic: entities, repositories, event registry, interfaces, Jackson serialization, event consumption and handlers                   |
+| events-caravan-dynamodb                     | `EventStore` + `SequencedEventWriter` + `SnapshotStore` implementations on DynamoDB, with partition slicing for long entity histories |
 | events-caravan-queue-polling                | Transport-agnostic continuous polling mechanism (virtual threads, adaptive poller scaling, batched deletes, graceful shutdown)                         |
 | events-caravan-sqs                          | SQS polling/deletion primitives                                                                                                                        |
 | events-caravan-sns                          | `SnsEventMessagePublisher` publishing event messages into per-entity topics                               |
 | events-caravan-spring-boot-starter          | Auto-configuration of the core components                                                                                                              |
-| events-caravan-dynamodb-spring-boot-starter | Auto-configuration of the DynamoDB event, snapshot and entity stream stores                                                                            |
+| events-caravan-dynamodb-spring-boot-starter | Auto-configuration of the DynamoDB event and snapshot stores                                                                                           |
 | events-caravan-sqs-spring-boot-starter      | Auto-configuration of per-entity SQS queue polling                                                                                                     |
 | events-caravan-sns-spring-boot-starter      | Auto-configuration of the SNS `EventMessagePublisher`, one topic per entity looked up by `caravan.event.publishing.sns.topic-name-prefix` |
 | dynamodb-sqs-events-publisher-lambda        | Node.js based Lambda publishing events from DynamoDB's stream into SNS ([its README](../../dynamodb-sqs-events-publisher-lambda/README.md))            |

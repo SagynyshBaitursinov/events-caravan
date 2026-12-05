@@ -83,9 +83,6 @@ caravan:
         dynamo-db:
           table-name: my-app_snapshots   # absent by default: snapshot store is off unless this is set
           consistent-read: false      # opt into strongly consistent reads if needed
-      entity-stream:
-        dynamo-db:
-          table-name: my-app_entity-stream   # absent by default: entity stream is off unless this is set
     publishing:
       sns: # only with the SNS starter
         topic-name-prefix: my-app     # required; topics {prefix}_{entityName}, same prefix as the publisher Lambda's TOPIC_NAME_PREFIX
@@ -119,13 +116,11 @@ caravan:
 > [!NOTE]
 > All values except the table names, `topic-name-prefix`, `queue-name-prefix`, `subscribed-entities` and `groups` properties are shown at their
 > defaults and can be omitted. `event-store.dynamo-db.table-name` turns the DynamoDB event store (and with it the
-> `SequencedEventWriter` and event sourcing) on, so a purely consuming application may use the DynamoDB starter for the
-> entity stream alone. Configuring it while the application supplies its own `SequencedEventWriter` fails startup, as
-> two writers are then available. `entity-stream.dynamo-db.table-name` has no default: it is what turns the optional
-> [Entity-stream](guide/06-entity-stream.md) on. Likewise `snapshot-store.dynamo-db.table-name` turns the snapshot store
-> on; it is required only when [snapshot takers](guide/03-repositories-and-snapshots.md#set-up-optional-snapshot-takers)
-> are declared, and startup fails if they are declared without it. The same goes for `EntityStreamRegistration` beans
-> declared without an entity-stream table name.
+> `SequencedEventWriter` and event sourcing) on. Configuring it while the application supplies its own
+> `SequencedEventWriter` fails startup, as two writers are then available. Likewise `snapshot-store.dynamo-db.table-name`
+> turns the snapshot store on; it is required only when
+> [snapshot takers](guide/03-repositories-and-snapshots.md#set-up-optional-snapshot-takers) are declared, and startup
+> fails if they are declared without it.
 
 > [!IMPORTANT]
 > `event-store.dynamo-db.partition-slice-size` is baked into how items are keyed and must be fixed once the events
@@ -133,10 +128,10 @@ caravan:
 
 ## Infrastructure
 
-An environment deploying the reference implementation based on AWS must provide: the events DynamoDB table, 
-plus the snapshots DynamoDB table if snapshot takers are declared, and the entity-stream DynamoDB table if [Entity-Stream](guide/06-entity-stream.md) 
-is enabled. The events table should have `NEW_IMAGE` stream enabled, for which a `Node.js` based Lambda code is provided, 
-which can be used as a reference for publishing events. It's used for integration-tests as well. The Lambda code itself 
+An environment deploying the reference implementation based on AWS must provide: the events DynamoDB table,
+plus the snapshots DynamoDB table if snapshot takers are declared. The events table should have `NEW_IMAGE` stream enabled,
+for which a `Node.js` based Lambda code is provided, which can be used as a reference for publishing events.
+It's used for integration-tests as well. The Lambda code itself
 is documented in the [Lambda's README](../dynamodb-sqs-events-publisher-lambda/README.md).
 
 > [!TIP]
