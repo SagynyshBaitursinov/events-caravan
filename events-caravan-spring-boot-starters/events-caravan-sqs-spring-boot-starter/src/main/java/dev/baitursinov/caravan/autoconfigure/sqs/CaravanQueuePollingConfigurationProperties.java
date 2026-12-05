@@ -70,7 +70,7 @@ public record CaravanQueuePollingConfigurationProperties(@Nullable String queueN
    * Overrides the defaults for one handler group. Every property left out keeps its default.
    *
    * @param subscribedEntities the entity names the group polls a queue for, replacing the default
-   *                           ones; empty to keep the default ones
+   *                           ones; absent to keep the default ones
    */
   public record HandlerGroupConfigurationProperties(@Nullable Set<String> subscribedEntities,
                                                     @Nullable Integer concurrency,
@@ -100,12 +100,12 @@ public record CaravanQueuePollingConfigurationProperties(@Nullable String queueN
   }
 
   /**
-   * The entity names the given group polls a queue for: its overridden ones, if any, otherwise
+   * The entity names the given group polls a queue for: its overridden ones, if present, otherwise
    * the default ones.
    */
   public Set<String> subscribedEntitiesOf(String groupName) {
     var overrides = overridesOf(groupName);
-    if (overrides.subscribedEntities() != null && !overrides.subscribedEntities().isEmpty()) {
+    if (overrides.subscribedEntities() != null) {
       return overrides.subscribedEntities();
     }
     return subscribedEntities != null ? subscribedEntities : Set.of();

@@ -6,6 +6,7 @@ import dev.baitursinov.caravan.event.consumer.handler.HandlerGroupEventMessageCo
 import dev.baitursinov.caravan.event.serialization.EventDeserializer;
 import dev.baitursinov.caravan.queue.polling.ContinuousMessagePollingController;
 import dev.baitursinov.caravan.queue.polling.QueuePollingProperties;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -26,6 +27,7 @@ import static dev.baitursinov.caravan.queue.sqs.SqsUtils.deleteMessages;
 import static dev.baitursinov.caravan.queue.sqs.SqsUtils.getQueueUrl;
 import static dev.baitursinov.caravan.queue.sqs.SqsUtils.pollMessagesFromQueue;
 
+@Slf4j
 @AutoConfiguration
 @EnableConfigurationProperties(CaravanQueuePollingConfigurationProperties.class)
 public class CaravanSqsAutoConfiguration {
@@ -71,6 +73,8 @@ public class CaravanSqsAutoConfiguration {
         caravanQueuePollingConfigurationProperties);
 
     validateSubscribedEntities(handlerGroups, entityEventsRegistry);
+
+    warnIfSubscribedEntitiesAreNotPolled(handlerGroups, caravanQueuePollingConfigurationProperties);
 
     var sqsPollingControllers = new ArrayList<ContinuousMessagePollingController>();
     var queueNames = new HashSet<String>();
@@ -169,6 +173,15 @@ public class CaravanSqsAutoConfiguration {
             "Subscribed entities %s of handler group %s are not registered in EntityEventsRegistry"
                 .formatted(unregisteredSubscribedEntities, handlerGroup.groupName()));
       }
+    }
+  }
+
+  private static void warnIfSubscribedEntitiesAreNotPolled(List<PolledHandlerGroup> handlerGroups,
+                                                           CaravanQueuePollingConfigurationProperties properties) {
+    var subscribedEntities = properties.subscribedEntities();
+    if (handlerGroups.isEmpty() && subscribedEntities != null && !subscribedEntities.isEmpty()) {
+      log.warn("{} is configured with {}, but no EventHandler is present, so no queue is polled",
+          SUBSCRIBED_ENTITIES_PROPERTY, subscribedEntities);
     }
   }
 

@@ -8,15 +8,15 @@ import dev.baitursinov.caravan.event.EntityEventsRegistry;
 import dev.baitursinov.caravan.event.Event;
 import dev.baitursinov.caravan.event.consumer.handler.EventConsumerDecorator;
 import dev.baitursinov.caravan.event.consumer.handler.EventHandler;
+import dev.baitursinov.caravan.event.consumer.handler.EventHandlerGroupRegistry;
 import dev.baitursinov.caravan.event.consumer.handler.HandlerGroupEventConsumers;
 import dev.baitursinov.caravan.event.consumer.handler.HandlerGroupEventMessageConsumers;
-import dev.baitursinov.caravan.event.consumer.handler.EventHandlerGroupRegistry;
 import dev.baitursinov.caravan.event.serialization.EventDeserializer;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
-import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -531,6 +531,18 @@ class CaravanSqsAutoConfigurationTest {
             verify(context.getBean(SqsClient.class)).getQueueUrl(
                 GetQueueUrlRequest.builder().queueName("test-app_projections_calculator").build());
           });
+    }
+
+    @Test
+    void failsWhenGroupOverridesEntitiesWithEmptyList() {
+      contextRunner
+          .withPropertyValues("caravan.event.consuming.sqs.groups.projections.subscribed-entities=")
+          .withBean(RecordingHandler.class, () -> new RecordingHandler(PROJECTIONS))
+          .run(context -> assertThat(context).getFailure()
+              .rootCause()
+              .isInstanceOf(SqsQueuesSetupException.class)
+              .hasMessageContaining("subscribes to no entities")
+              .hasMessageContaining(PROJECTIONS));
     }
 
     @Test
