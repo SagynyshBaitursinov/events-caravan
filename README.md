@@ -151,14 +151,14 @@ The full documentation is published at
 - [Design and Architecture](docs/architecture.md): event structure, storage, propagation, consumption, optimistic
   concurrency control, CQRS
 - [Compromises](docs/compromises.md)
+- [AWS reference implementation](docs/aws-reference-implementation.md): why AWS, substitutes, configuration
+  properties, infrastructure
 - User guide
     1. [Modules and dependencies](docs/guide/01-modules-and-dependencies.md)
     2. [Events and entities](docs/guide/02-events-and-entities.md)
     3. [Repositories and snapshots](docs/guide/03-repositories-and-snapshots.md)
     4. [Event handlers](docs/guide/04-event-handlers.md)
     5. [Handler groups](docs/guide/05-handler-groups.md)
-- [AWS reference implementation](docs/aws-reference-implementation.md): why AWS, substitutes, configuration
-  properties, infrastructure
 - [When to choose Events-caravan over Axon](docs/comparison-axon.md)
 - [FAQ](docs/faq.md)
 - [Roadmap](ROADMAP.md)

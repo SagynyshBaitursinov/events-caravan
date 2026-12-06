@@ -33,6 +33,3 @@ public class NumberAddedHandler implements EventHandler<NumberCarryingPayload> {
 
 Every handler belongs to the `default` group unless it overrides `group()`. Groups isolate handlers from each other's
 failures and consumption rate, each polling its own queues. See [Handler groups](05-handler-groups.md).
-
----
-Previous: [Repositories and snapshots](03-repositories-and-snapshots.md) · Next: [Handler groups](05-handler-groups.md)

@@ -64,6 +64,3 @@ Add the starters your service needs:
 
 Configuration properties and infrastructure of the reference implementation are described in
 [AWS reference implementation](../aws-reference-implementation.md).
-
----
-Next: [Events and entities](02-events-and-entities.md)

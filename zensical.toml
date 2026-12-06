@@ -6,7 +6,7 @@ site_url = "https://sagynyshbaitursinov.github.io/events-caravan/"
 repo_url = "https://github.com/SagynyshBaitursinov/events-caravan"
 repo_name = "SagynyshBaitursinov/events-caravan"
 edit_uri = "edit/main/docs/"
-copyright = "Licensed under the Apache License 2.0"
+copyright = "Licensed under the Apache License 2.0 · Camel logo from <a href=\"https://github.com/jdecked/twemoji\">Twemoji</a>, CC BY 4.0"
 docs_dir = "docs"
 site_dir = "site"
 
@@ -18,6 +18,7 @@ nav = [
     { "Philosophy in principles" = "philosophy.md" },
     { "Design and Architecture" = "architecture.md" },
     { "Compromises" = "compromises.md" },
+    { "AWS reference implementation" = "aws-reference-implementation.md" },
   ] },
   { "User guide" = [
     { "Modules and dependencies" = "guide/01-modules-and-dependencies.md" },
@@ -27,13 +28,14 @@ nav = [
     { "Handler groups" = "guide/05-handler-groups.md" },
   ] },
   { "Reference" = [
-    { "AWS reference implementation" = "aws-reference-implementation.md" },
     { "Comparison with Axon" = "comparison-axon.md" },
     { "FAQ" = "faq.md" },
   ] },
 ]
 
 [project.theme]
+logo = "assets/camel.svg"
+favicon = "assets/camel.svg"
 features = [
   "content.code.annotate",
   "content.code.copy",
@@ -51,7 +53,6 @@ features = [
 ]
 
 [project.theme.icon]
-logo = "lucide/caravan"
 repo = "fontawesome/brands/github"
 
 [[project.theme.palette]]

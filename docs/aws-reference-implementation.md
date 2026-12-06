@@ -3,14 +3,14 @@
 Adapters for AWS DynamoDB, SNS/SQS are shipped as the reference implementation of Events-caravan's
 technology-agnostic core.
 
-- [Why AWS, and why it suits the project's philosophy](#why-aws-and-why-it-suits-the-projects-philosophy)
+- [Why AWS suits the project's philosophy](#why-aws-suits-the-projects-philosophy)
 - [What could substitute it](#what-could-substitute-it)
 - [Partition slicing of the events table](#partition-slicing-of-the-events-table)
 - [Consistent reads](#consistent-reads)
 - [Configuration properties](#configuration-properties)
 - [Infrastructure](#infrastructure)
 
-## Why AWS, and why it suits the project's philosophy
+## Why AWS suits the project's philosophy
 
 DynamoDB and SNS/SQS were chosen because each maps directly onto a philosophy principle.
 

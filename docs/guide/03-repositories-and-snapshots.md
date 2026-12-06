@@ -92,6 +92,3 @@ public class CalculatorSnapshotTaker extends SnapshotTaker<Calculator, Calculato
 >- SnapshotTaker in the provided example is located in the same package as Calculator entity and uses its
    > package-private fields, for the same reason as
    > [external `@EventApplier` classes](02-events-and-entities.md#keeping-apply-methods-outside-the-entity).
-
----
-Previous: [Events and entities](02-events-and-entities.md) · Next: [Event handlers](04-event-handlers.md)

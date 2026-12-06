@@ -91,6 +91,3 @@ Each group polls one queue per subscribed entity: `{queue-name-prefix}_{entityNa
    > characters than lowercase letters, digits and `-`.
 >- All groups share the application's `SqsClient`. Size its HTTP connection pool above the sum of pollers and
    > `deletion.concurrency` over all polled queues.
-
----
-Previous: [Event handlers](04-event-handlers.md)
