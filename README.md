@@ -1,5 +1,6 @@
 # Events Caravan
 
+[![Documentation](https://img.shields.io/badge/docs-sagynyshbaitursinov.github.io-B4532A)](https://sagynyshbaitursinov.github.io/events-caravan/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 ![Java](https://img.shields.io/badge/Java-25-ED8B00)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.x-6DB33F)
@@ -142,6 +143,9 @@ Follow the [User guide](#documentation) for more info on modules, External Event
 and Serialization.
 
 ## Documentation
+
+The full documentation is published at
+[sagynyshbaitursinov.github.io/events-caravan](https://sagynyshbaitursinov.github.io/events-caravan/).
 
 - [Philosophy in principles](docs/philosophy.md)
 - [Design and Architecture](docs/architecture.md): event structure, storage, propagation, consumption, optimistic

@@ -1,0 +1,105 @@
+/* Events Caravan documentation theme tweaks on top of Zensical's modern variant. */
+
+/* ---------- Palette: warm "desert caravan" terracotta ---------- */
+
+[data-md-color-primary="custom"] {
+  --md-primary-fg-color: #b4532a;
+  --md-primary-fg-color--light: #c96f47;
+  --md-primary-fg-color--dark: #8f3f1d;
+  --md-primary-bg-color: #fff;
+  --md-primary-bg-color--light: #ffffffb3;
+  --md-typeset-a-color: #b4532a;
+}
+
+[data-md-color-accent="custom"] {
+  --md-accent-fg-color: #d9822b;
+  --md-accent-fg-color--transparent: #d9822b1a;
+  --md-accent-bg-color: #fff;
+  --md-accent-bg-color--light: #ffffffb3;
+}
+
+[data-md-color-scheme="slate"][data-md-color-primary="custom"] {
+  --md-primary-fg-color: #e08a5f;
+  --md-primary-fg-color--light: #eba27f;
+  --md-primary-fg-color--dark: #c96f47;
+  --md-typeset-a-color: #eda07a;
+}
+
+[data-md-color-scheme="slate"][data-md-color-accent="custom"] {
+  --md-accent-fg-color: #f0a95a;
+  --md-accent-fg-color--transparent: #f0a95a1a;
+}
+
+/* ---------- Header logo ---------- */
+
+.md-header__button.md-logo svg {
+  color: var(--md-primary-fg-color);
+}
+
+/* ---------- Primary navigation: clearly separated sections ---------- */
+
+.md-nav--primary > .md-nav__list > .md-nav__item--section {
+  margin-top: 1.1rem;
+}
+
+.md-nav--primary > .md-nav__list > .md-nav__item--section:first-child {
+  margin-top: 0;
+}
+
+.md-nav--primary > .md-nav__list > .md-nav__item--section + .md-nav__item--section {
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.md-nav--primary > .md-nav__list > .md-nav__item--section > .md-nav__link {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- Content ---------- */
+
+.md-typeset h1 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.md-typeset h2 {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+
+/* Shields badges on the landing page: keep them on one tidy row with breathing room. */
+.md-typeset p > a > img[src*="shields.io"],
+.md-typeset p > img[src*="shields.io"] {
+  margin: 0 0.15rem 0.3rem 0;
+  vertical-align: middle;
+}
+
+/* Architecture diagrams: framed cards that stay readable in dark mode. */
+.md-typeset img[src*="diagrams/"] {
+  display: block;
+  margin: 1.5em auto;
+  padding: 0.8rem;
+  background: #fff;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.6rem;
+  box-shadow: 0 0.2rem 1rem rgba(0, 0, 0, 0.06);
+}
+
+/* Tables: rounded, with a subtle header. */
+.md-typeset table:not([class]) {
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.md-typeset table:not([class]) th {
+  background-color: var(--md-accent-fg-color--transparent);
+}
+
+/* Inline code: softer corners. */
+.md-typeset :not(pre) > code {
+  border-radius: 0.3rem;
+}

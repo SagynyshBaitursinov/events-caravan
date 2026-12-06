@@ -10,11 +10,15 @@ copyright = "Licensed under the Apache License 2.0"
 docs_dir = "docs"
 site_dir = "site"
 
+extra_css = ["stylesheets/extra.css"]
+
 nav = [
-  { "Home" = "index.md" },
-  { "Philosophy in principles" = "philosophy.md" },
-  { "Design and Architecture" = "architecture.md" },
-  { "Compromises" = "compromises.md" },
+  { "Overview" = [
+    { "Home" = "index.md" },
+    { "Philosophy in principles" = "philosophy.md" },
+    { "Design and Architecture" = "architecture.md" },
+    { "Compromises" = "compromises.md" },
+  ] },
   { "User guide" = [
     { "Modules and dependencies" = "guide/01-modules-and-dependencies.md" },
     { "Events and entities" = "guide/02-events-and-entities.md" },
@@ -22,30 +26,60 @@ nav = [
     { "Event handlers" = "guide/04-event-handlers.md" },
     { "Handler groups" = "guide/05-handler-groups.md" },
   ] },
-  { "AWS reference implementation" = "aws-reference-implementation.md" },
-  { "Comparison with Axon" = "comparison-axon.md" },
-  { "FAQ" = "faq.md" },
+  { "Reference" = [
+    { "AWS reference implementation" = "aws-reference-implementation.md" },
+    { "Comparison with Axon" = "comparison-axon.md" },
+    { "FAQ" = "faq.md" },
+  ] },
 ]
 
 [project.theme]
 features = [
+  "content.code.annotate",
   "content.code.copy",
   "content.action.edit",
+  "content.tooltips",
   "navigation.footer",
-  "navigation.indexes",
+  "navigation.instant",
+  "navigation.instant.progress",
+  "navigation.path",
   "navigation.sections",
   "navigation.top",
+  "navigation.tracking",
   "search.highlight",
+  "toc.follow",
 ]
+
+[project.theme.icon]
+logo = "lucide/caravan"
+repo = "fontawesome/brands/github"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun"
 toggle.name = "Switch to dark mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to light mode"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/SagynyshBaitursinov/events-caravan"
+name = "Source code on GitHub"
+
+[[project.extra.social]]
+icon = "lucide/package"
+link = "https://central.sonatype.com/artifact/dev.baitursinov/events-caravan-core"
+name = "Artifacts on Maven Central"
+
+# Renders GitHub-style alerts (> [!NOTE], > [!TIP], > [!IMPORTANT], ...) as admonitions,
+# so the same Markdown looks right both on GitHub and on the documentation site.
+[project.plugins.gh-admonitions]
