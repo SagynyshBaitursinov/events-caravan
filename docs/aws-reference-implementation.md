@@ -133,7 +133,7 @@ An environment deploying the reference implementation based on AWS must provide:
 plus the snapshots DynamoDB table if snapshot takers are declared. The events table should have `NEW_IMAGE` stream enabled,
 for which a `Node.js` based Lambda code is provided, which can be used as a reference for publishing events.
 It's used for integration-tests as well. The Lambda code itself
-is documented in the [Lambda's README](../dynamodb-sqs-events-publisher-lambda/README.md).
+is documented in the [Lambda's README](https://github.com/SagynyshBaitursinov/events-caravan/blob/main/dynamodb-sqs-events-publisher-lambda/README.md).
 
 > [!TIP]
 > For local development, `./local/env-up` provisions the entire pipeline (tables, stream, Lambda, topics, queues)

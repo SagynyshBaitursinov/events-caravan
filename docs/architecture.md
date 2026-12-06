@@ -54,7 +54,7 @@ An event is identified by its `EventReference`, which comes in two kinds:
 
 ## Event sourcing and storage
 
-![Event sourcing and storage diagram](../diagrams/event-sourcing.png)
+![Event sourcing and storage diagram](diagrams/event-sourcing.png)
 
 1. `EventSourcedEntity` derives its current state from all the events that happened to it.
    See [usage](guide/02-events-and-entities.md#define-an-event-sourced-entity)
@@ -73,7 +73,7 @@ An event is identified by its `EventReference`, which comes in two kinds:
 
 ## Producing and propagating events
 
-![Producing and propagating events diagram](../diagrams/producing-and-propagating-events.png)
+![Producing and propagating events diagram](diagrams/producing-and-propagating-events.png)
 
 1. Domain methods on an `EventSourcedEntity` record new `Events`; and when entities are saved in
    `EventSourcedRepository` all newly recorded events are appended to `EventStore`.
@@ -95,7 +95,7 @@ An event is identified by its `EventReference`, which comes in two kinds:
 
 ## Event consumption
 
-![Event consumption diagram](../diagrams/event-consumption.png)
+![Event consumption diagram](diagrams/event-consumption.png)
 
 1. Event consumption mechanism can be implemented in various ways, but the reference implementation is based on
    queue-polling mechanism provided in corresponding module.
@@ -122,7 +122,7 @@ An event is identified by its `EventReference`, which comes in two kinds:
 
 ## Optimistic concurrency control
 
-![Optimistic concurrency control diagram](../diagrams/optimistic-concurrency-control.png)
+![Optimistic concurrency control diagram](diagrams/optimistic-concurrency-control.png)
 
 1. Only uniqueness constraint and primary key index maintained by the underlying database is
    `(entityReference, sequenceNumber)`.
@@ -136,7 +136,7 @@ An event is identified by its `EventReference`, which comes in two kinds:
 
 ## CQRS (Command Query Responsibility Segregation)
 
-![CQRS diagram](../diagrams/cqrs.png)
+![CQRS diagram](diagrams/cqrs.png)
 
 The event-store structure of events-caravan provides answer to exactly one query: find events of one entity, ordered.
 `EventSourcedRepository` provides possibility of re-creating an entity's single projection using `@ApplyEvent`

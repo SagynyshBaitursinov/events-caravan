@@ -11,7 +11,7 @@
 | events-caravan-dynamodb-spring-boot-starter | Auto-configuration of the DynamoDB event and snapshot stores                                                                                           |
 | events-caravan-sqs-spring-boot-starter      | Auto-configuration of per-entity SQS queue polling                                                                                                     |
 | events-caravan-sns-spring-boot-starter      | Auto-configuration of the SNS `EventMessagePublisher`, one topic per entity looked up by `caravan.event.publishing.sns.topic-name-prefix` |
-| dynamodb-sqs-events-publisher-lambda        | Node.js based Lambda publishing events from DynamoDB's stream into SNS ([its README](../../dynamodb-sqs-events-publisher-lambda/README.md))            |
+| dynamodb-sqs-events-publisher-lambda        | Node.js based Lambda publishing events from DynamoDB's stream into SNS ([its README](https://github.com/SagynyshBaitursinov/events-caravan/blob/main/dynamodb-sqs-events-publisher-lambda/README.md))            |
 | events-caravan-integration-tests            | End-to-end tests against a local AWS simulator                                                                                                         |
 
 Add the starters your service needs:

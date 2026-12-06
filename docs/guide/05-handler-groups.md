@@ -4,7 +4,7 @@ Every [event handler](04-event-handlers.md) belongs to the `default` group unles
 consumer group, each group receives its own copy of every event and polls its own queues, so a failing or slow handler
 affects only its own group.
 
-![Handler groups diagram](../../diagrams/handler-groups.png)
+![Handler groups diagram](../diagrams/handler-groups.png)
 
 ## Declare a group
 

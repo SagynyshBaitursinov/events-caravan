@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Builds or serves the documentation site with Zensical.
+# The landing page (docs/index.md) is generated from README.md so the README stays the single source of truth.
+#
+#   ./local/docs build   # outputs the site into ./site
+#   ./local/docs serve   # live-reloading preview on http://localhost:8000
+#
+# Requires zensical on PATH (pip install zensical).
+
+set -e -o pipefail
+
+REPO_BLOB_URL="https://github.com/SagynyshBaitursinov/events-caravan/blob/main"
+
+function generate_index() {
+  sed -E \
+    -e 's#\]\(docs/#](#g' \
+    -e "s#\]\((LICENSE|ROADMAP\.md|CONTRIBUTING\.md|CODE_OF_CONDUCT\.md|SECURITY\.md)\)#](${REPO_BLOB_URL}/\1)#g" \
+    README.md > docs/index.md
+}
+
+function main() {
+  cd "$(dirname "$0")/.."
+  generate_index
+
+  case "${1:-build}" in
+    build) zensical build --clean ;;
+    serve) zensical serve ;;
+    *) echo "Usage: $0 [build|serve]" >&2; exit 1 ;;
+  esac
+}
+
+main "$@"

@@ -51,7 +51,7 @@ Add starters:
 </dependency>
 ```
 
-Register events, define an entity:
+Register events:
 
 ```java
 @Bean
@@ -60,7 +60,11 @@ public EntityEventsRegistration calculatorEventsRegistration() {
       "calculator", 
       Map.of("number-added", NumberCarryingPayload.class));
 }
+```
 
+Define an entity:
+
+```java
 @EntityName("calculator")
 public class Calculator extends EventSourcedEntity {
 
@@ -118,6 +122,11 @@ public class NumberAddedHandler implements EventHandler<NumberCarryingPayload> {
   private static final EventType INTERESTED_EVENT_TYPE = new EventType("calculator", "number-added");
 
   @Override
+  public String group() {
+    return "arithmetic";
+  }
+  
+  @Override
   public boolean isOfInterest(Event<NumberCarryingPayload> event) {
     return INTERESTED_EVENT_TYPE.equals(event.eventType());
   }
@@ -129,7 +138,8 @@ public class NumberAddedHandler implements EventHandler<NumberCarryingPayload> {
 }
 ```
 
-Follow the [User guide](#documentation) for more info on modules, external EventAppliers, Snapshots and Serialization.
+Follow the [User guide](#documentation) for more info on modules, External EventAppliers, EventHandler groups, SnapshotTakers
+and Serialization.
 
 ## Documentation
 

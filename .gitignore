@@ -40,3 +40,7 @@ wip/
 
 ### flatten-maven-plugin ###
 .flattened-pom.xml
+
+### Zensical ###
+/site/
+/docs/index.md
