@@ -51,7 +51,7 @@ import static org.mockito.Mockito.when;
 
 class DynamoDbBasedEventStoreTest {
 
-  private static final EntityReference ENTITY_REFERENCE = new EntityReference("Entity", "reference-1");
+  private static final EntityReference ENTITY_REFERENCE = new EntityReference("entity", "reference-1");
   private static final long PARTITION_SLICE_SIZE = 100;
 
   DynamoDbClient dynamoDbClient = mock(DynamoDbClient.class);
@@ -79,7 +79,7 @@ class DynamoDbBasedEventStoreTest {
     producer = new SequencedEventProducer(
         eventStore,
         EntityEventsRegistry.createFor(List.of(
-            new EntityEventsRegistration("Entity", Map.of(
+            new EntityEventsRegistration("entity", Map.of(
                 "Incremented", Incremented.class,
                 "Reset", NoPayload.class)))));
 
@@ -108,7 +108,7 @@ class DynamoDbBasedEventStoreTest {
 
     QueryRequest issuedQuery = captor.getValue();
     assertThat(issuedQuery.expressionAttributeValues().get(":pkVal").s())
-        .isEqualTo("Entity#reference-1#1");
+        .isEqualTo("entity#reference-1#1");
     assertThat(issuedQuery.hasExclusiveStartKey()).isFalse();
   }
 
@@ -125,7 +125,7 @@ class DynamoDbBasedEventStoreTest {
 
     QueryRequest issuedQuery = captor.getValue();
     assertThat(issuedQuery.expressionAttributeValues().get(":pkVal").s())
-        .isEqualTo("Entity#reference-1#0");
+        .isEqualTo("entity#reference-1#0");
     assertThat(issuedQuery.hasExclusiveStartKey()).isFalse();
   }
 
@@ -142,7 +142,7 @@ class DynamoDbBasedEventStoreTest {
 
     QueryRequest issuedQuery = captor.getValue();
     assertThat(issuedQuery.expressionAttributeValues().get(":pkVal").s())
-        .isEqualTo("Entity#reference-1#0");
+        .isEqualTo("entity#reference-1#0");
     assertThat(issuedQuery.exclusiveStartKey().get("sequenceNumber").n()).isEqualTo("50");
   }
 
@@ -159,7 +159,7 @@ class DynamoDbBasedEventStoreTest {
 
     QueryRequest issuedQuery = captor.getValue();
     assertThat(issuedQuery.expressionAttributeValues().get(":pkVal").s())
-        .isEqualTo("Entity#reference-1#1");
+        .isEqualTo("entity#reference-1#1");
     assertThat(issuedQuery.exclusiveStartKey().get("sequenceNumber").n()).isEqualTo("150");
   }
 
@@ -180,7 +180,7 @@ class DynamoDbBasedEventStoreTest {
 
     PutItemRequest issuedPut = captor.getValue();
     assertThat(issuedPut.tableName()).isEqualTo("events-table");
-    assertThat(issuedPut.item().get("entityReference").s()).isEqualTo("Entity#reference-1#0");
+    assertThat(issuedPut.item().get("entityReference").s()).isEqualTo("entity#reference-1#0");
     assertThat(issuedPut.item().get("sequenceNumber").n()).isEqualTo("1");
     assertThat(issuedPut.item().get("eventName").s()).isEqualTo("Incremented");
     assertThat(issuedPut.item().get("payload").s()).isEqualTo("{\"n\":1}");
@@ -221,7 +221,7 @@ class DynamoDbBasedEventStoreTest {
     var events = eventStore.getEventsOfEntity(ENTITY_REFERENCE, 0).toList();
 
     assertThat(events).singleElement().satisfies(event -> assertThat(event.payload()).isSameAs(NoPayload.INSTANCE));
-    verify(eventPayloadDeserializer).deserializePayload(null, new EventType("Entity", "Incremented"));
+    verify(eventPayloadDeserializer).deserializePayload(null, new EventType("entity", "Incremented"));
   }
 
   @Test
@@ -233,7 +233,7 @@ class DynamoDbBasedEventStoreTest {
     ArgumentCaptor<PutItemRequest> captor = ArgumentCaptor.forClass(PutItemRequest.class);
     verify(dynamoDbClient).putItem(captor.capture());
 
-    assertThat(captor.getValue().item().get("entityReference").s()).isEqualTo("Entity#reference-1#1");
+    assertThat(captor.getValue().item().get("entityReference").s()).isEqualTo("entity#reference-1#1");
     assertThat(captor.getValue().item().get("sequenceNumber").n()).isEqualTo(String.valueOf(PARTITION_SLICE_SIZE + 1));
   }
 
@@ -286,7 +286,7 @@ class DynamoDbBasedEventStoreTest {
 
     assertThatThrownBy(() -> producer.produce(List.of(event(1))))
         .isExactlyInstanceOf(DuplicateEventProductionException.class)
-        .hasMessageContaining("Entity")
+        .hasMessageContaining("entity")
         .hasMessageContaining("sequenceNumber=1");
   }
 
@@ -323,9 +323,9 @@ class DynamoDbBasedEventStoreTest {
         .toList();
 
     assertThat(items).hasSize(2);
-    assertThat(items.get(0).get("entityReference").s()).isEqualTo("Entity#reference-1#0");
+    assertThat(items.get(0).get("entityReference").s()).isEqualTo("entity#reference-1#0");
     assertThat(items.get(0).get("sequenceNumber").n()).isEqualTo(String.valueOf(PARTITION_SLICE_SIZE));
-    assertThat(items.get(1).get("entityReference").s()).isEqualTo("Entity#reference-1#1");
+    assertThat(items.get(1).get("entityReference").s()).isEqualTo("entity#reference-1#1");
     assertThat(items.get(1).get("sequenceNumber").n()).isEqualTo(String.valueOf(PARTITION_SLICE_SIZE + 1));
   }
 

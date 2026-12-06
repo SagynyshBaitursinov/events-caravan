@@ -22,7 +22,7 @@ public class OrderProjectionHandler implements EventHandler<OrderPayload> {
 }
 ```
 
-A group exists as soon as a handler names it. Group names consist of letters, digits and `-` only.
+A group exists as soon as a handler names it. Group names consist of lowercase letters, digits and `-` only.
 
 > [!NOTE]
 >- Spring Boot starters autoconfigure `EventHandlerGroupRegistry`, `HandlerGroupEventConsumers` and

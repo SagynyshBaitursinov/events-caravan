@@ -616,17 +616,13 @@ class CaravanSqsAutoConfigurationTest {
     }
 
     @Test
-    void overridesGroupWithMixedCaseName() {
+    void failsWhenGroupNameContainsUppercaseLetters() {
       contextRunner
           .withBean(RecordingHandler.class, () -> new RecordingHandler("myProjections"))
-          .withPropertyValues("caravan.event.consuming.sqs.groups.myProjections.subscribed-entities=other")
-          .withBean("otherEntityRegistration", EntityEventsRegistration.class,
-              () -> new EntityEventsRegistration("other", Map.of()))
-          .run(context -> {
-            assertThat(context).hasNotFailed();
-            verify(context.getBean(SqsClient.class)).getQueueUrl(
-                GetQueueUrlRequest.builder().queueName("test-app_myProjections_other").build());
-          });
+          .run(context -> assertThat(context).getFailure()
+              .rootCause()
+              .isInstanceOf(SqsQueuesSetupException.class)
+              .hasMessageContaining("myProjections"));
     }
 
     @Test

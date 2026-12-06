@@ -38,7 +38,7 @@ public class CaravanSqsAutoConfiguration {
       CaravanQueuePollingConfigurationProperties.PREFIX + ".subscribed-entities";
   private static final String GROUP_SUBSCRIBED_ENTITIES_PROPERTY =
       CaravanQueuePollingConfigurationProperties.PREFIX + ".groups.%s.subscribed-entities";
-  private static final Pattern GROUP_NAME_PATTERN = Pattern.compile("[A-Za-z0-9-]+");
+  private static final Pattern GROUP_NAME_PATTERN = Pattern.compile("[a-z0-9-]+");
 
   @Bean
   @ConditionalOnMissingBean(name = "sqsMessagePollingControllerLifecycle")
@@ -185,7 +185,7 @@ public class CaravanSqsAutoConfiguration {
   private static void validateGroupName(String groupName) {
     if (!GROUP_NAME_PATTERN.matcher(groupName).matches()) {
       throw new SqsQueuesSetupException(
-          "Handler group name '%s' must consist of letters, digits and '-' only, as it is part of queue names"
+          "Handler group name '%s' must consist of lowercase letters, digits and '-' only, as it is part of queue names"
               .formatted(groupName));
     }
   }

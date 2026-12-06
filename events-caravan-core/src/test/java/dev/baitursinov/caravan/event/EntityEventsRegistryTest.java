@@ -56,6 +56,16 @@ class EntityEventsRegistryTest {
   }
 
   @Test
+  void shouldRejectEntityNameContainingUppercaseLetters() {
+    var registrations = List.of(
+        new EntityEventsRegistration("ShoppingCart", Map.of("added", CarTurnedOnPayload.class)));
+
+    assertThatThrownBy(() -> EntityEventsRegistry.createFor(registrations))
+        .isInstanceOf(EntityEventsRegistrationException.class)
+        .hasMessageContaining("ShoppingCart");
+  }
+
+  @Test
   void shouldRejectEntityNameContainingTheDynamoDbKeySeparator() {
     var registrations = List.of(
         new EntityEventsRegistration("car#1", Map.of("turned-on", CarTurnedOnPayload.class)));

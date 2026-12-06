@@ -29,7 +29,7 @@ class DynamoDbEventsSpliteratorTest {
 
   private static final String PK = "entityReference";
   private static final String SK = "sequenceNumber";
-  private static final EntityReference ENTITY_REFERENCE = new EntityReference("Entity", "1");
+  private static final EntityReference ENTITY_REFERENCE = new EntityReference("entity", "1");
 
   @Test
   void fullSliceRollsOverIntoTheNextSlice() {
@@ -227,7 +227,7 @@ class DynamoDbEventsSpliteratorTest {
     long partitionSliceSize = 5;
     DynamoDbClient dynamoDbClient = mock(DynamoDbClient.class);
     Map<String, AttributeValue> resumeKey = Map.of(
-        PK, AttributeValue.fromS("Entity#1#0"),
+        PK, AttributeValue.fromS("entity#1#0"),
         SK, AttributeValue.fromN("1"));
 
     when(dynamoDbClient.query(any(QueryRequest.class))).thenAnswer(invocation -> {
@@ -273,7 +273,7 @@ class DynamoDbEventsSpliteratorTest {
             .keyConditionExpression("#pk = :pkVal")
             .expressionAttributeNames(Map.of("#pk", PK))
             .expressionAttributeValues(
-                Map.of(":pkVal", AttributeValue.fromS("Entity#1#" + sliceIndex)));
+                Map.of(":pkVal", AttributeValue.fromS("entity#1#" + sliceIndex)));
 
     return new DynamoDbEventsSpliterator(
         dynamoDbClient,

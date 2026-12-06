@@ -120,7 +120,7 @@ caravan:
 >- `subscribed-entities` and the polling properties are the defaults of every
    > [handler group](guide/05-handler-groups.md). An entry under `groups` overrides any of them for one group, each
    > property it leaves out keeping its default.
->- Group and entity names consist of letters, digits and `-` only, as `_` separates the parts of a queue name.
+>- Group and entity names consist of lowercase letters, digits and `-` only, as `_` separates the parts of a queue name.
 
 > [!IMPORTANT]
 > `event-store.dynamo-db.partition-slice-size` is baked into how items are keyed and must be fixed once the events

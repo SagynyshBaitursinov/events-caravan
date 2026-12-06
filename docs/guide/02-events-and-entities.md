@@ -30,7 +30,7 @@ public class CalculatorEventsConfiguration {
 >- Entity and Event names are identified by explicit **Strings**, not Java class names, so payload classes can be
    > renamed and moved freely without breaking stored history.
 >
->- Entity names consist of letters, digits and `-` only. Renaming an entity means migrating its stored events and possibly
+>- Entity names consist of lowercase letters, digits and `-` only. Renaming an entity means migrating its stored events and possibly
    > its messaging channels, so choose the name once.
 >
 >- The registry is built once at startup. Application validates every event produced or applied against the registry.
