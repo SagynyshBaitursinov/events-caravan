@@ -46,6 +46,16 @@ class EntityEventsRegistryTest {
   }
 
   @Test
+  void shouldRejectEntityNameContainingUnderscore() {
+    var registrations = List.of(
+        new EntityEventsRegistration("shopping_cart", Map.of("added", CarTurnedOnPayload.class)));
+
+    assertThatThrownBy(() -> EntityEventsRegistry.createFor(registrations))
+        .isInstanceOf(EntityEventsRegistrationException.class)
+        .hasMessageContaining("shopping_cart");
+  }
+
+  @Test
   void shouldRejectEntityNameContainingTheDynamoDbKeySeparator() {
     var registrations = List.of(
         new EntityEventsRegistration("car#1", Map.of("turned-on", CarTurnedOnPayload.class)));

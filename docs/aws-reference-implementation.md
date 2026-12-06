@@ -104,23 +104,23 @@ caravan:
         groups: # overrides per handler group, keyed by group name; absent by default
           example-group: # any polling property except queue-name-prefix and graceful-shutdown-seconds can be overridden
             subscribed-entities:
-              - order 
+              - order
             concurrency: 3
 ```
 
 > [!NOTE]
-> `subscribed-entities` and the polling properties are the defaults of every
-> [handler group](guide/05-handler-groups.md). An entry under `groups` overrides any of them for one
-> group, each property it leaves out keeping its default.
-
-> [!NOTE]
-> All values except the table names, `topic-name-prefix`, `queue-name-prefix`, `subscribed-entities` and `groups` properties are shown at their
-> defaults and can be omitted. `event-store.dynamo-db.table-name` turns the DynamoDB event store (and with it the
-> `SequencedEventWriter` and event sourcing) on. Configuring it while the application supplies its own
-> `SequencedEventWriter` fails startup, as two writers are then available. Likewise `snapshot-store.dynamo-db.table-name`
-> turns the snapshot store on; it is required only when
-> [snapshot takers](guide/03-repositories-and-snapshots.md#set-up-optional-snapshot-takers) are declared, and startup
-> fails if they are declared without it.
+>- All values except the table names, `topic-name-prefix`, `queue-name-prefix`, `subscribed-entities` and `groups`
+   > properties are shown at their defaults and can be omitted.
+>- `event-store.dynamo-db.table-name` turns the DynamoDB event store (and with it the `SequencedEventWriter` and event
+   > sourcing) on. Configuring it while the application supplies its own `SequencedEventWriter` fails startup, as two
+   > writers are then available.
+>- `snapshot-store.dynamo-db.table-name` turns the snapshot store on; it is required only when
+   > [snapshot takers](guide/03-repositories-and-snapshots.md#set-up-optional-snapshot-takers) are declared, and startup
+   > fails if they are declared without it.
+>- `subscribed-entities` and the polling properties are the defaults of every
+   > [handler group](guide/05-handler-groups.md). An entry under `groups` overrides any of them for one group, each
+   > property it leaves out keeping its default.
+>- Group and entity names consist of letters, digits and `-` only, as `_` separates the parts of a queue name.
 
 > [!IMPORTANT]
 > `event-store.dynamo-db.partition-slice-size` is baked into how items are keyed and must be fixed once the events

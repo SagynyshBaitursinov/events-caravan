@@ -5,6 +5,8 @@
 
 ## Set up an Event-sourced-repository
 
+Register it as a Spring bean:
+
 ```java
 
 @Repository
@@ -48,7 +50,7 @@ public class CalculatorService {
 
 ## Set up optional Snapshot-takers
 
-For entities with long histories, register a `SnapshotTaker` bean. An `EventSourcedRepository` then persists a snapshot
+For entities with long histories, register a `SnapshotTaker` Spring bean. An `EventSourcedRepository` then persists a snapshot
 every N events defined by `frequencyOfSnapshots`. When the entity is loaded, the framework restores its state from the
 latest snapshot plus later events instead of having to load and re-apply all events.
 

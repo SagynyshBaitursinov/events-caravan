@@ -22,7 +22,7 @@ public class OrderProjectionHandler implements EventHandler<OrderPayload> {
 }
 ```
 
-A group exists as soon as a handler names it.
+A group exists as soon as a handler names it. Group names consist of letters, digits and `-` only.
 
 > [!NOTE]
 >- Spring Boot starters autoconfigure `EventHandlerGroupRegistry`, `HandlerGroupEventConsumers` and
@@ -31,8 +31,9 @@ A group exists as soon as a handler names it.
 
 ## Customize consumption
 
-An `EventConsumerDecorator` bean wraps each group's consumer, around all of its handlers of an event, e.g. for logging
-context, a transaction or a span. Several decorators apply in `@Order`, the first one being the outermost:
+An `EventConsumerDecorator` wraps each group's consumer, around all of its handlers of an event, e.g. for logging
+context, a transaction or a span. Any `EventConsumerDecorator` Spring bean is applied automatically by Spring Boot
+starters. Several decorators apply in `@Order`, the first one being the outermost:
 
 ```java
 
@@ -48,6 +49,9 @@ EventConsumerDecorator handlerGroupLoggingContext() {
   };
 }
 ```
+
+A decorator runs once per event the group receives, around all of the group's handlers,
+including events none of them is interested in.
 
 ## With the SQS starter
 
@@ -83,8 +87,8 @@ Each group polls one queue per subscribed entity: `{queue-name-prefix}_{entityNa
 >- Only groups having handlers are polled. If the application has no `EventHandler` at all, nothing is polled 
    > and a warning is logged if subscribed-entities is configured.
 >- Startup fails on an entry under `caravan.event.consuming.sqs.groups` that no `EventHandler` belongs to,
-   > a group without subscribed entities, an unregistered entity, a group name with other characters than letters,
-   > digits and `-`, or a queue name that is longer than 80 characters or derived by two groups.
+   > a group without subscribed entities, an unregistered entity, or a group name with other characters than letters,
+   > digits and `-`.
 >- All groups share the application's `SqsClient`. Size its HTTP connection pool above the sum of pollers and
    > `deletion.concurrency` over all polled queues.
 

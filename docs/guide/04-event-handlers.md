@@ -22,7 +22,7 @@ public class NumberAddedHandler implements EventHandler<NumberCarryingPayload> {
 ```
 
 > [!NOTE]
->- Handlers are registered automatically by Spring Boot starters.
+>- Handlers defined as Spring beans are registered automatically by Spring Boot starters.
 >- Handlers must be idempotent and tolerant of out-of-order arrival, see
    > [Event consumption](../architecture.md#event-consumption) and
    > [Compromise #2](../compromises.md#2-at-least-once-unordered-delivery).

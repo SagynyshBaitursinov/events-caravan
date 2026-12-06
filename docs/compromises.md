@@ -16,6 +16,7 @@ This approach has the following drawbacks:
 - There's no built-in event-store in case if events across many entities need to be republished.
 
 To mitigate the absence of a global stream of events, an external entity stream or a separate event store can be set up.
+
 ## 2. At-least-once, unordered delivery
 
 Events delivery to consumers is at-least _(not exactly)_ once and unordered. Consumers own idempotency and, if

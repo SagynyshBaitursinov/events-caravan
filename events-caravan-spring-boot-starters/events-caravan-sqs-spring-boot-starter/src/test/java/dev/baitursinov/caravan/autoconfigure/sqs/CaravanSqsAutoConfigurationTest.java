@@ -186,7 +186,10 @@ class CaravanSqsAutoConfigurationTest {
   void shouldFailWhenGracefulShutdownSecondsValueIsNegative() {
     contextRunner
         .withPropertyValues("caravan.event.consuming.sqs.graceful-shutdown-seconds=-1")
-        .run(context -> assertThat(context).hasFailed());
+        .run(context -> assertThat(context).getFailure()
+            .rootCause()
+            .isInstanceOf(SqsQueuesSetupException.class)
+            .hasMessageContaining("graceful-shutdown-seconds"));
   }
 
   @Test
@@ -633,30 +636,6 @@ class CaravanSqsAutoConfigurationTest {
           .run(context -> assertThat(context).getFailure()
               .hasStackTraceContaining("Invalid polling properties of handler group projections")
               .hasStackTraceContaining("minPollSize cannot be greater than"));
-    }
-
-    @Test
-    void failsWhenQueueNameIsTooLong() {
-      var longGroupName = "g".repeat(80);
-
-      contextRunner
-          .withBean(RecordingHandler.class, () -> new RecordingHandler(longGroupName))
-          .run(context -> assertThat(context).getFailure()
-              .rootCause()
-              .isInstanceOf(SqsQueuesSetupException.class)
-              .hasMessageContaining("longer than 80"));
-    }
-
-    @Test
-    void failsWhenGroupsDeriveSameQueueName() {
-      projectionsContextRunner
-          .withBean("projectionsCalculatorRegistration", EntityEventsRegistration.class,
-              () -> new EntityEventsRegistration("projections_calculator", Map.of()))
-          .withPropertyValues("caravan.event.consuming.sqs.subscribed-entities=projections_calculator")
-          .run(context -> assertThat(context).getFailure()
-              .rootCause()
-              .isInstanceOf(SqsQueuesSetupException.class)
-              .hasMessageContaining("test-app_projections_calculator"));
     }
   }
 

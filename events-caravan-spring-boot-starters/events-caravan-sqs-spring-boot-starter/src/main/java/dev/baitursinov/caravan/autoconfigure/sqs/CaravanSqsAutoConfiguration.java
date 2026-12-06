@@ -17,7 +17,6 @@ import software.amazon.awssdk.services.sqs.SqsClient;
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -40,7 +39,6 @@ public class CaravanSqsAutoConfiguration {
   private static final String GROUP_SUBSCRIBED_ENTITIES_PROPERTY =
       CaravanQueuePollingConfigurationProperties.PREFIX + ".groups.%s.subscribed-entities";
   private static final Pattern GROUP_NAME_PATTERN = Pattern.compile("[A-Za-z0-9-]+");
-  private static final int MAX_QUEUE_NAME_LENGTH = 80;
 
   @Bean
   @ConditionalOnMissingBean(name = "sqsMessagePollingControllerLifecycle")
@@ -58,7 +56,8 @@ public class CaravanSqsAutoConfiguration {
 
     int gracefulShutdownSeconds = caravanQueuePollingConfigurationProperties.gracefulShutdownSeconds();
     if (gracefulShutdownSeconds < 0) {
-      throw new SqsQueuesSetupException("gracefulShutdownSeconds must be greater or equal to 0");
+      throw new SqsQueuesSetupException(
+          CaravanQueuePollingConfigurationProperties.PREFIX + ".graceful-shutdown-seconds must be greater or equal to 0");
     }
 
     var handlerGroupEventMessageConsumers = handlerGroupEventMessageConsumersProvider.getIfAvailable();
@@ -77,14 +76,12 @@ public class CaravanSqsAutoConfiguration {
     warnIfSubscribedEntitiesAreNotPolled(handlerGroups, caravanQueuePollingConfigurationProperties);
 
     var sqsPollingControllers = new ArrayList<ContinuousMessagePollingController>();
-    var queueNames = new HashSet<String>();
 
     for (PolledHandlerGroup handlerGroup : handlerGroups) {
       var groupMessageConsumer = handlerGroupEventMessageConsumers.consumerOf(handlerGroup.groupName());
 
       for (String entityName : handlerGroup.subscribedEntities()) {
         var queueName = toQueueName(queueNamePrefix, handlerGroup, entityName);
-        validateQueueName(queueName, queueNames);
 
         sqsPollingControllers.add(
             createSqsPollingController(
@@ -190,18 +187,6 @@ public class CaravanSqsAutoConfiguration {
       throw new SqsQueuesSetupException(
           "Handler group name '%s' must consist of letters, digits and '-' only, as it is part of queue names"
               .formatted(groupName));
-    }
-  }
-
-  private static void validateQueueName(String queueName, Set<String> queueNames) {
-    if (queueName.length() > MAX_QUEUE_NAME_LENGTH) {
-      throw new SqsQueuesSetupException(
-          "Queue name %s is longer than %d characters".formatted(queueName, MAX_QUEUE_NAME_LENGTH));
-    }
-
-    if (!queueNames.add(queueName)) {
-      throw new SqsQueuesSetupException(
-          "Queue name %s is derived for more than one handler group".formatted(queueName));
     }
   }
 

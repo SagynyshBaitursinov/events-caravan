@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 @Slf4j
 public class EntityEventsRegistry {
 
-  private static final Pattern ALLOWED_ENTITY_NAME_PATTERN = Pattern.compile("[A-Za-z0-9_-]+");
+  private static final Pattern ALLOWED_ENTITY_NAME_PATTERN = Pattern.compile("[A-Za-z0-9-]+");
 
   private final Map<EventType, Class<?>> map = new HashMap<>();
   private final Set<String> entityNames = new HashSet<>();
@@ -88,7 +88,7 @@ public class EntityEventsRegistry {
   private static void validateEntityName(String entityName) {
     if (!ALLOWED_ENTITY_NAME_PATTERN.matcher(entityName).matches()) {
       throw new EntityEventsRegistrationException(
-          "entityName must contain only alphanumerics, hyphens and underscores, got '%s'"
+          "entityName must consist of letters, digits and '-' only, got '%s'"
               .formatted(entityName));
     }
   }
