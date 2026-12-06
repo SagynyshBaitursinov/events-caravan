@@ -103,3 +103,35 @@
 .md-typeset :not(pre) > code {
   border-radius: 0.3rem;
 }
+
+/* ---------- Admonitions: "important" (from GitHub's > [!IMPORTANT]) ---------- */
+
+/* The theme has no built-in "important" type, so it would fall back to the blue "note" look.
+   Give it GitHub's purple and its "report" (speech bubble with exclamation) icon instead. */
+:root {
+  --md-admonition-icon--important: url('data:image/svg+xml;charset=utf-8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"/></svg>');
+  --md-admonition-important-color: #8250df;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-admonition-important-color: #a371f7;
+}
+
+/* Zensical's modern variant tints the whole box (no border, no separate title bar),
+   so the tint must go on the admonition itself, not just its title. */
+.md-typeset .admonition.important,
+.md-typeset details.important {
+  background-color: color-mix(in srgb, var(--md-admonition-important-color) 10%, transparent);
+}
+
+.md-typeset .important > .admonition-title::after,
+.md-typeset .important > summary::after {
+  color: var(--md-admonition-important-color);
+}
+
+.md-typeset .important > .admonition-title::before,
+.md-typeset .important > summary::before {
+  background-color: var(--md-admonition-important-color);
+  -webkit-mask-image: var(--md-admonition-icon--important);
+          mask-image: var(--md-admonition-icon--important);
+}
