@@ -78,7 +78,7 @@ class HandlerGroupEventConsumersTest {
     consumers.consumerOf(PROJECTIONS).consume(event());
 
     assertThat(calls).containsExactly(
-        "outer before projections", "inner before projections", "inner after", "outer after");
+        "outer before projections", "inner before projections", "inner after projections", "outer after projections");
     assertThat(projectionsHandler.handledEvents).hasSize(1);
   }
 
@@ -105,7 +105,7 @@ class HandlerGroupEventConsumersTest {
     return (groupName, delegate) -> (EventConsumer) event -> {
       calls.add(name + " before " + groupName);
       delegate.consume(event);
-      calls.add(name + " after");
+      calls.add(name + " after " + groupName);
     };
   }
 

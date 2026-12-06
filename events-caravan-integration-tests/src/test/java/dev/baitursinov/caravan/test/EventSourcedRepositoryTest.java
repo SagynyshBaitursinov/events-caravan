@@ -11,14 +11,12 @@ import dev.baitursinov.caravan.test.value.NumberCarryingPayload;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.awaitility.Awaitility.await;
 
 class EventSourcedRepositoryTest extends AbstractSpringBootTest {
 
@@ -135,14 +133,11 @@ class EventSourcedRepositoryTest extends AbstractSpringBootTest {
 
     repository.save(entity);
 
-    await()
-        .atMost(Duration.ofSeconds(60))
-        .pollInterval(Duration.ofMillis(50))
-        .untilAsserted(() -> {
-          assertThat(numberCarryingEventsHandler.getEventsOfEntity(entityId)).hasSize(1);
-          Event<NumberCarryingPayload> event = numberCarryingEventsHandler.getEventsOfEntity(entityId).getFirst();
-          assertThat(event.payload().number()).isEqualTo(3L);
-        });
+    eventually(() -> {
+      assertThat(numberCarryingEventsHandler.getEventsOfEntity(entityId)).hasSize(1);
+      Event<NumberCarryingPayload> event = numberCarryingEventsHandler.getEventsOfEntity(entityId).getFirst();
+      assertThat(event.payload().number()).isEqualTo(3L);
+    });
   }
 
   @Test

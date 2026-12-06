@@ -25,16 +25,8 @@ import static dev.baitursinov.caravan.test.event.registration.TestEntityEventsCo
 import static dev.baitursinov.caravan.test.event.registration.TestEntityEventsConfiguration.TEST_EVENT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.awaitility.Awaitility.await;
 
-/**
- * Unsequenced events going end to end: produced with {@link UnsequencedEventProducer}, published
- * straight into SNS, bypassing the event store, and consumed from SQS by the application's
- * handlers.
- */
 class UnsequencedEventDrivenTest extends AbstractSpringBootTest {
-
-  private static final Duration CONSUMPTION_TIMEOUT = Duration.ofSeconds(60);
 
   @Autowired
   UnsequencedEventProducer eventProducer;
@@ -101,11 +93,8 @@ class UnsequencedEventDrivenTest extends AbstractSpringBootTest {
         numberAdditionRequest(calculatorId, 3L)));
 
     awaitReceived(testField, 1);
-    await()
-        .atMost(CONSUMPTION_TIMEOUT)
-        .pollInterval(Duration.ofMillis(100))
-        .untilAsserted(() -> assertThat(calculatorRepository.findBy(calculatorId))
-            .hasValueSatisfying(calculator -> assertThat(calculator.getCurrentNumber()).isEqualTo(5L)));
+    eventually(() -> assertThat(calculatorRepository.findBy(calculatorId))
+        .hasValueSatisfying(calculator -> assertThat(calculator.getCurrentNumber()).isEqualTo(5L)));
   }
 
   @Test
@@ -123,18 +112,13 @@ class UnsequencedEventDrivenTest extends AbstractSpringBootTest {
     assertThatThrownBy(() -> eventProducer.produce(List.of(valid, withUnregisteredPayload)))
         .isExactlyInstanceOf(EventProductionException.class);
 
-    await()
-        .during(Duration.ofSeconds(5))
-        .atMost(Duration.ofSeconds(6))
-        .untilAsserted(() -> assertThat(testEventRecordingEventHandler.receivedEventsWithTestField(testField)).isEmpty());
+    consistently(Duration.ofSeconds(2), () ->
+        assertThat(testEventRecordingEventHandler.receivedEventsWithTestField(testField)).isEmpty());
   }
 
   private List<Event<TestEventPayload>> awaitReceived(String testField, int count) {
-    await()
-        .atMost(CONSUMPTION_TIMEOUT)
-        .pollInterval(Duration.ofMillis(100))
-        .untilAsserted(() -> assertThat(testEventRecordingEventHandler.receivedEventsWithTestField(testField))
-            .hasSize(count));
+    eventually(() -> assertThat(testEventRecordingEventHandler.receivedEventsWithTestField(testField))
+        .hasSize(count));
     return testEventRecordingEventHandler.receivedEventsWithTestField(testField);
   }
 

@@ -16,7 +16,6 @@ import dev.baitursinov.caravan.test.value.TestEventPayload;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.time.Duration;
 import java.time.ZonedDateTime;
 import java.util.UUID;
 
@@ -26,7 +25,6 @@ import static dev.baitursinov.caravan.test.event.registration.TestEntityEventsCo
 import static dev.baitursinov.caravan.test.event.registration.TestEntityEventsConfiguration.TEST_EVENT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.awaitility.Awaitility.await;
 
 class EventDrivenSetupTest extends AbstractSpringBootTest {
 
@@ -94,17 +92,14 @@ class EventDrivenSetupTest extends AbstractSpringBootTest {
 
     eventProducer.produce(event);
 
-    await()
-        .atMost(Duration.ofSeconds(60))
-        .pollInterval(Duration.ofMillis(50))
-        .untilAsserted(() -> {
-          assertThat(interestingTestFieldSavingEventHandler.getSavedFields())
-              .contains(testEventFieldValue);
-          assertThat(allTestFieldSavingEventHandler.getSavedFields())
-              .contains(testEventFieldValue);
-          assertThat(anotherTestFieldSavingEventHandler.getSavedFields())
-              .contains(anotherTestFieldValue);
-        });
+    eventually(() -> {
+      assertThat(interestingTestFieldSavingEventHandler.getSavedFields())
+          .contains(testEventFieldValue);
+      assertThat(allTestFieldSavingEventHandler.getSavedFields())
+          .contains(testEventFieldValue);
+      assertThat(anotherTestFieldSavingEventHandler.getSavedFields())
+          .contains(anotherTestFieldValue);
+    });
   }
 
   @Test
@@ -192,15 +187,12 @@ class EventDrivenSetupTest extends AbstractSpringBootTest {
 
     eventProducer.produce(event);
 
-    await()
-        .atMost(Duration.ofSeconds(60))
-        .pollInterval(Duration.ofMillis(50))
-        .untilAsserted(() -> {
-          assertThat(allTestFieldSavingEventHandler.getSavedFields())
-              .contains(testEventFieldValue);
-          assertThat(anotherTestFieldSavingEventHandler.getSavedFields())
-              .contains(anotherTestFieldValue);
-        });
+    eventually(() -> {
+      assertThat(allTestFieldSavingEventHandler.getSavedFields())
+          .contains(testEventFieldValue);
+      assertThat(anotherTestFieldSavingEventHandler.getSavedFields())
+          .contains(anotherTestFieldValue);
+    });
   }
 
   @Test

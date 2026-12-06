@@ -22,10 +22,17 @@ TOPIC_NAMES=(
   "${APP_NAME}_number-addition-request"
 )
 
-INCOMING_QUEUE_NAMES=(
-  "${APP_NAME}_test-entity"
-  "${APP_NAME}_calculator"
-  "${APP_NAME}_number-addition-request"
+# Entities the default handler group subscribes to: queue <app>_<entity> ← topic <app>_<entity>
+DEFAULT_GROUP_ENTITIES=(
+  "test-entity"
+  "calculator"
+  "number-addition-request"
+)
+
+# "<group> <entity>" pairs of named handler groups: queue <app>_<group>_<entity> ← topic <app>_<entity>
+HANDLER_GROUP_ENTITIES=(
+  "projections test-entity"
+  "flaky test-entity"
 )
 
 DEAD_LETTER_QUEUE_SUFFIX="_dlq"
@@ -127,47 +134,59 @@ set_redrive_policy() {
   echo "  ✓ Redriving to $dead_letter_queue_name after $MAX_RECEIVE_COUNT deliveries: $queue_name"
 }
 
-create_incoming_sqs_queues_and_subscriptions() {
-  echo "Creating incoming SQS queues and SNS subscriptions..."
-  for incoming_queue_name in "${INCOMING_QUEUE_NAMES[@]}"; do
-    local incoming_topic_name="$incoming_queue_name"
-    local dead_letter_queue_name="${incoming_queue_name}${DEAD_LETTER_QUEUE_SUFFIX}"
+create_incoming_sqs_queue_and_subscription() {
+  local incoming_queue_name="$1"
+  local incoming_topic_name="$2"
+  local dead_letter_queue_name="${incoming_queue_name}${DEAD_LETTER_QUEUE_SUFFIX}"
 
-    local topic_arn="arn:aws:sns:${AWS_REGION}:${AWS_ACCOUNT_ID}:${incoming_topic_name}"
-    local queue_arn="arn:aws:sqs:${AWS_REGION}:${AWS_ACCOUNT_ID}:${incoming_queue_name}"
+  local topic_arn="arn:aws:sns:${AWS_REGION}:${AWS_ACCOUNT_ID}:${incoming_topic_name}"
+  local queue_arn="arn:aws:sqs:${AWS_REGION}:${AWS_ACCOUNT_ID}:${incoming_queue_name}"
 
-    create_queue_if_absent "$dead_letter_queue_name"
-    create_queue_if_absent "$incoming_queue_name"
-    set_redrive_policy "$incoming_queue_name" "$dead_letter_queue_name"
+  create_queue_if_absent "$dead_letter_queue_name"
+  create_queue_if_absent "$incoming_queue_name"
+  set_redrive_policy "$incoming_queue_name" "$dead_letter_queue_name"
 
-    # Subscribe queue to topic with raw message delivery
-    if aws sns list-subscriptions-by-topic \
+  # Subscribe queue to topic with raw message delivery
+  if aws sns list-subscriptions-by-topic \
+    --topic-arn "$topic_arn" \
+    --endpoint-url "$AWS_ENDPOINT" \
+    --region "$AWS_REGION" \
+    --query "Subscriptions[?Endpoint=='${queue_arn}']" \
+    --output text | grep -q "$queue_arn"; then
+    echo "  ℹ Subscription already exists: $incoming_topic_name → $incoming_queue_name"
+  else
+    local subscription_arn
+    subscription_arn=$(aws sns subscribe \
       --topic-arn "$topic_arn" \
+      --protocol sqs \
+      --notification-endpoint "$queue_arn" \
       --endpoint-url "$AWS_ENDPOINT" \
       --region "$AWS_REGION" \
-      --query "Subscriptions[?Endpoint=='${queue_arn}']" \
-      --output text | grep -q "$queue_arn"; then
-      echo "  ℹ Subscription already exists: $incoming_topic_name → $incoming_queue_name"
-    else
-      local subscription_arn
-      subscription_arn=$(aws sns subscribe \
-        --topic-arn "$topic_arn" \
-        --protocol sqs \
-        --notification-endpoint "$queue_arn" \
-        --endpoint-url "$AWS_ENDPOINT" \
-        --region "$AWS_REGION" \
-        --query 'SubscriptionArn' \
-        --output text)
+      --query 'SubscriptionArn' \
+      --output text)
 
-      aws sns set-subscription-attributes \
-        --subscription-arn "$subscription_arn" \
-        --attribute-name RawMessageDelivery \
-        --attribute-value true \
-        --endpoint-url "$AWS_ENDPOINT" \
-        --region "$AWS_REGION"
+    aws sns set-subscription-attributes \
+      --subscription-arn "$subscription_arn" \
+      --attribute-name RawMessageDelivery \
+      --attribute-value true \
+      --endpoint-url "$AWS_ENDPOINT" \
+      --region "$AWS_REGION"
 
-      echo "  ✓ Subscribed queue to topic: $incoming_topic_name → $incoming_queue_name"
-    fi
+    echo "  ✓ Subscribed queue to topic: $incoming_topic_name → $incoming_queue_name"
+  fi
+}
+
+create_incoming_sqs_queues_and_subscriptions() {
+  echo "Creating incoming SQS queues and SNS subscriptions..."
+  local entity group group_entity
+  for entity in "${DEFAULT_GROUP_ENTITIES[@]}"; do
+    create_incoming_sqs_queue_and_subscription "${APP_NAME}_${entity}" "${APP_NAME}_${entity}"
+  done
+
+  echo "Creating incoming SQS queues and SNS subscriptions of handler groups..."
+  for group_entity in "${HANDLER_GROUP_ENTITIES[@]}"; do
+    read -r group entity <<< "$group_entity"
+    create_incoming_sqs_queue_and_subscription "${APP_NAME}_${group}_${entity}" "${APP_NAME}_${entity}"
   done
 }
 

@@ -37,3 +37,11 @@ caravan:
           max-batch-size: 10
           period-seconds: 1
           concurrency: 2
+        groups:
+          projections:
+            subscribed-entities:
+              - test-entity
+            concurrency: 5
+          flaky:
+            subscribed-entities:
+              - test-entity

@@ -15,7 +15,6 @@ import dev.baitursinov.caravan.test.value.TestEventPayload;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.time.Duration;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,11 +27,8 @@ import static dev.baitursinov.caravan.test.event.registration.TestEntityEventsCo
 import static dev.baitursinov.caravan.test.event.registration.TestEntityEventsConfiguration.TEST_EVENT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.awaitility.Awaitility.await;
 
 class SnsEventMessagePublisherTest extends AbstractSpringBootTest {
-
-  private static final Duration CONSUMPTION_TIMEOUT = Duration.ofSeconds(60);
 
   @Autowired
   EventMessagePublisher publisher;
@@ -71,11 +67,8 @@ class SnsEventMessagePublisherTest extends AbstractSpringBootTest {
     publisher.publish(messages);
 
     awaitCalculatorNumber(calculatorId, 23L);
-    await()
-        .atMost(CONSUMPTION_TIMEOUT)
-        .pollInterval(Duration.ofMillis(100))
-        .untilAsserted(() -> assertThat(allTestFieldSavingEventHandler.getSavedFields())
-            .contains(testFieldValue + " #1", testFieldValue + " #2"));
+    eventually(() -> assertThat(allTestFieldSavingEventHandler.getSavedFields())
+        .contains(testFieldValue + " #1", testFieldValue + " #2"));
   }
 
   @Test
@@ -116,11 +109,8 @@ class SnsEventMessagePublisherTest extends AbstractSpringBootTest {
   }
 
   private void awaitCalculatorNumber(String calculatorId, long expected) {
-    await()
-        .atMost(CONSUMPTION_TIMEOUT)
-        .pollInterval(Duration.ofMillis(100))
-        .untilAsserted(() -> assertThat(calculatorRepository.findBy(calculatorId))
-            .hasValueSatisfying(calculator -> assertThat(calculator.getCurrentNumber()).isEqualTo(expected)));
+    eventually(() -> assertThat(calculatorRepository.findBy(calculatorId))
+        .hasValueSatisfying(calculator -> assertThat(calculator.getCurrentNumber()).isEqualTo(expected)));
   }
 
   private EventMessage message(Event<?> event) {

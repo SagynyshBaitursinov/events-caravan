@@ -9,11 +9,9 @@ import dev.baitursinov.caravan.test.event.sourcing.entity.calculator.CalculatorR
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.time.Duration;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.awaitility.Awaitility.await;
 
 class EventSourcedEntityTest extends AbstractSpringBootTest {
 
@@ -40,12 +38,9 @@ class EventSourcedEntityTest extends AbstractSpringBootTest {
     repository.save(entity);
     assertThat(entity.version()).isEqualTo(2L);
 
-    await()
-        .atMost(Duration.ofSeconds(60))
-        .pollInterval(Duration.ofMillis(50))
-        .untilAsserted(() ->
-            assertThat(numberCarryingEventsHandler.getEventsOfEntity(entityId))
-                .hasSize(2));
+    eventually(() ->
+        assertThat(numberCarryingEventsHandler.getEventsOfEntity(entityId))
+            .hasSize(2));
 
     assertThat(
         numberCarryingEventsHandler.getEventsOfEntity(entityId).stream()
@@ -82,18 +77,15 @@ class EventSourcedEntityTest extends AbstractSpringBootTest {
     assertThat(loaded.getCurrentNumber()).isZero();
     assertThat(loaded.version()).isEqualTo(2L);
 
-    await()
-        .atMost(Duration.ofSeconds(60))
-        .pollInterval(Duration.ofMillis(50))
-        .untilAsserted(() ->
-            assertThat(resetEventsHandler.getEventsOfEntity(entityId))
-                .singleElement()
-                .satisfies(reset -> {
-                  assertThat(reset.payload()).isSameAs(NoPayload.INSTANCE);
-                  assertThat(reset.eventReference())
-                      .isInstanceOfSatisfying(SequencedEventReference.class,
-                          reference -> assertThat(reference.sequenceNumber()).isEqualTo(2));
-                }));
+    eventually(() ->
+        assertThat(resetEventsHandler.getEventsOfEntity(entityId))
+            .singleElement()
+            .satisfies(reset -> {
+              assertThat(reset.payload()).isSameAs(NoPayload.INSTANCE);
+              assertThat(reset.eventReference())
+                  .isInstanceOfSatisfying(SequencedEventReference.class,
+                      reference -> assertThat(reference.sequenceNumber()).isEqualTo(2));
+            }));
   }
 
   @Test
