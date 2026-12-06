@@ -21,7 +21,8 @@ import static java.util.Objects.requireNonNullElse;
  * whatever it leaves out keeps the default. {@code queueNamePrefix} and
  * {@code gracefulShutdownSeconds} are the same for every group.
  *
- * @param queueNamePrefix         prefix prepended to each queue name
+ * @param queueNamePrefix         prefix prepended to each queue name; lowercase letters, digits
+ *                                and '-' only
  * @param gracefulShutdownSeconds how long to wait for in-flight polling and processing of all
  *                                groups to finish when the application shuts down
  * @param subscribedEntities      the entity names every group polls a queue for, unless

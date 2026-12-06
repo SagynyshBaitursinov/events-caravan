@@ -7,6 +7,7 @@ import dev.baitursinov.caravan.event.serialization.EventDeserializer;
 import dev.baitursinov.caravan.queue.polling.ContinuousMessagePollingController;
 import dev.baitursinov.caravan.queue.polling.QueuePollingProperties;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -38,7 +39,7 @@ public class CaravanSqsAutoConfiguration {
       CaravanQueuePollingConfigurationProperties.PREFIX + ".subscribed-entities";
   private static final String GROUP_SUBSCRIBED_ENTITIES_PROPERTY =
       CaravanQueuePollingConfigurationProperties.PREFIX + ".groups.%s.subscribed-entities";
-  private static final Pattern GROUP_NAME_PATTERN = Pattern.compile("[a-z0-9-]+");
+  private static final Pattern QUEUE_NAME_PART_PATTERN = Pattern.compile("[a-z0-9-]+");
 
   @Bean
   @ConditionalOnMissingBean(name = "sqsMessagePollingControllerLifecycle")
@@ -49,10 +50,7 @@ public class CaravanSqsAutoConfiguration {
       CaravanQueuePollingConfigurationProperties caravanQueuePollingConfigurationProperties) {
 
     String queueNamePrefix = caravanQueuePollingConfigurationProperties.queueNamePrefix();
-    if (queueNamePrefix == null || queueNamePrefix.isBlank()) {
-      throw new SqsQueuesSetupException(
-          CaravanQueuePollingConfigurationProperties.PREFIX + ".queue-name-prefix must be present");
-    }
+    validateQueueNamePrefix(queueNamePrefix);
 
     int gracefulShutdownSeconds = caravanQueuePollingConfigurationProperties.gracefulShutdownSeconds();
     if (gracefulShutdownSeconds < 0) {
@@ -112,6 +110,18 @@ public class CaravanSqsAutoConfiguration {
         return sqsPollingControllers.stream().anyMatch(ContinuousMessagePollingController::isContinuousPollingRunning);
       }
     };
+  }
+
+  private static void validateQueueNamePrefix(@Nullable String queueNamePrefix) {
+    if (queueNamePrefix == null || queueNamePrefix.isBlank()) {
+      throw new SqsQueuesSetupException(
+          CaravanQueuePollingConfigurationProperties.PREFIX + ".queue-name-prefix must be present");
+    }
+    if (!QUEUE_NAME_PART_PATTERN.matcher(queueNamePrefix).matches()) {
+      throw new SqsQueuesSetupException(
+          "%s.queue-name-prefix '%s' must consist of lowercase letters, digits and '-' only, as it is part of queue names"
+              .formatted(CaravanQueuePollingConfigurationProperties.PREFIX, queueNamePrefix));
+    }
   }
 
   private record PolledHandlerGroup(String groupName,
@@ -183,7 +193,7 @@ public class CaravanSqsAutoConfiguration {
   }
 
   private static void validateGroupName(String groupName) {
-    if (!GROUP_NAME_PATTERN.matcher(groupName).matches()) {
+    if (!QUEUE_NAME_PART_PATTERN.matcher(groupName).matches()) {
       throw new SqsQueuesSetupException(
           "Handler group name '%s' must consist of lowercase letters, digits and '-' only, as it is part of queue names"
               .formatted(groupName));

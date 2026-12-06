@@ -87,8 +87,8 @@ Each group polls one queue per subscribed entity: `{queue-name-prefix}_{entityNa
 >- Only groups having handlers are polled. If the application has no `EventHandler` at all, nothing is polled 
    > and a warning is logged if subscribed-entities is configured.
 >- Startup fails on an entry under `caravan.event.consuming.sqs.groups` that no `EventHandler` belongs to,
-   > a group without subscribed entities, an unregistered entity, or a group name with other characters than letters,
-   > digits and `-`.
+   > a group without subscribed entities, an unregistered entity, or a group name or `queue-name-prefix` with other
+   > characters than lowercase letters, digits and `-`.
 >- All groups share the application's `SqsClient`. Size its HTTP connection pool above the sum of pollers and
    > `deletion.concurrency` over all polled queues.
 

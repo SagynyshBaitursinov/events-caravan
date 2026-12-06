@@ -14,6 +14,8 @@ import dev.baitursinov.caravan.event.consumer.handler.HandlerGroupEventMessageCo
 import dev.baitursinov.caravan.event.serialization.EventDeserializer;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -286,6 +288,18 @@ class CaravanSqsAutoConfigurationTest {
         .withConfiguration(autoConfigurations)
         .withUserConfiguration(ApplicationConfiguration.class)
         .run(context -> assertThat(context).hasFailed());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"my_app", "myApp", "my app"})
+  void failsWhenQueueNamePrefixIsUnfitForQueueNames(String queueNamePrefix) {
+    contextRunner
+        .withPropertyValues("caravan.event.consuming.sqs.queue-name-prefix=" + queueNamePrefix)
+        .run(context -> assertThat(context).getFailure()
+            .rootCause()
+            .isInstanceOf(SqsQueuesSetupException.class)
+            .hasMessageContaining("queue-name-prefix")
+            .hasMessageContaining("'" + queueNamePrefix + "'"));
   }
 
   @Test
