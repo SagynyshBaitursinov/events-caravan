@@ -2,4 +2,21 @@
 
 set -e -o pipefail
 
-docker compose --file ./local/docker-compose-environment.yaml down
+COMPOSE_FILE="./local/docker-compose-environment.yaml"
+NETWORK_NAME="ministack-net"
+
+# Stop ministack first so it cannot spawn new Lambda containers
+docker compose --file "$COMPOSE_FILE" stop
+
+# Lambda containers are started by ministack via the Docker socket, outside of compose,
+# so compose down cannot remove the network while they are still attached to it
+lambda_containers=()
+while IFS= read -r container_id; do
+  lambda_containers+=("$container_id")
+done < <(docker ps --all --quiet --filter "network=${NETWORK_NAME}")
+
+if [ "${#lambda_containers[@]}" -gt 0 ]; then
+  docker rm --force "${lambda_containers[@]}" > /dev/null
+fi
+
+docker compose --file "$COMPOSE_FILE" down
