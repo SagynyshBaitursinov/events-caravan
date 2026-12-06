@@ -54,7 +54,7 @@
         <jspecify.version>1.0.1</jspecify.version>
 
         <spring.boot.version>4.2.0</spring.boot.version>
-        <aws.sdk.version>2.57.13</aws.sdk.version>
+        <aws.sdk.version>2.59.16</aws.sdk.version>
         <jackson.version>3.3.0</jackson.version>
         <slf4j.version>2.0.20</slf4j.version>
 
