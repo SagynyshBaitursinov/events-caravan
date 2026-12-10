@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/SagynyshBaitursinov/events-caravan/compare/events-caravan-v2.0.0...events-caravan-v2.1.0) (2026-12-10)
+
+
+### Features
+
+* **event-store:** add single-event lookup to EventStore and exists() to Repository ([e5641e9](https://github.com/SagynyshBaitursinov/events-caravan/commit/e5641e9fc4309fed694e2d0a6870d487cacdba0d))
+
 ## [2.0.0](https://github.com/SagynyshBaitursinov/events-caravan/compare/events-caravan-v1.2.1...events-caravan-v2.0.0) (2026-12-06)
 
 
