@@ -4,11 +4,11 @@ Adapters for AWS DynamoDB, SNS/SQS are shipped as the reference implementation o
 technology-agnostic core.
 
 - [Why AWS suits the project's philosophy](#why-aws-suits-the-projects-philosophy)
-- [What could substitute it](#what-could-substitute-it)
-- [Partition slicing of the events table](#partition-slicing-of-the-events-table)
-- [Consistent reads](#consistent-reads)
+- [DynamoDB Partition slicing of the events table](#dynamodb-partition-slicing-of-the-events-table)
+- [DynamoDB Consistent reads](#dynamodb-consistent-reads)
 - [Configuration properties](#configuration-properties)
 - [Infrastructure](#infrastructure)
+- [What could substitute the reference implementation](#what-could-substitute-the-reference-implementation)
 
 ## Why AWS suits the project's philosophy
 
@@ -39,19 +39,7 @@ per [Principle #9](philosophy.md) every integration point is an interface open f
 > technologies not to pay AWS per request, but operate your own DB and Message broker. On the other hand that might
 > increase operational cost of the system.
 
-## What could substitute it
-
-Technologies with the following properties could substitute the reference implementation:
-
-- A database that can reject a duplicate `(entityReference, sequenceNumber)` on insert, read one entity's events in
-  order, and expose its inserts as a change feed can substitute DynamoDB. How far writes scale then depends on that
-  database.
-- A broker letting consumers own and scale their own subscriptions without a central process understanding the domain
-  can substitute SNS/SQS: for example Kafka, Pulsar, or Google Pub/Sub.
-- The publisher can be substituted by a stream-reader process or database poller as long as they preserve at-least-once 
-  delivery.
-
-## Partition slicing of the events table
+## DynamoDB Partition slicing of the events table
 
 "Hot" entities with long histories can make a partition and database shard where its events are stored too heavy.
 In the DynamoDB adapter partition-key is `entityName#entityId#sliceIndex` where
@@ -60,12 +48,16 @@ and sort-key is `sequenceNumber`, so all events are sorted in each sliced partit
 from `sequenceNumber` and `partition-slice-size`, `partition-slice-size` parameter must stay fixed for the lifetime
 of the table.
 
-## Consistent reads
+## DynamoDB Consistent reads
 
 Per [Compromise #4](compromises.md#4-loaded-state-may-be-stale), a loaded entity's state may be stale.
 With the DynamoDB adapter `consistent-read` could be used to reduce loading stale entity states, which can be enabled via
 [properties](#configuration-properties). Eventually consistent reads cost half as much,
 so avoid it unless frequent parallel writes to the same entities are anticipated.
+
+`consistent-read` applies only to loading an entity's events. Single-event lookups (`EventStore.findSequencedEvent`,
+`EventStore.sequencedEventExists` and `EventSourcedRepository.exists`) are always strongly consistent `GetItem`
+requests.
 
 ## Configuration properties
 
@@ -78,7 +70,7 @@ caravan:
           table-name: my-app_events      # absent by default: event store is off unless this is set
           partition-slice-size: 10000   # events per partition-key slice
           query-max-page-size: 1000     # events loaded into memory per page while replaying an entity
-          consistent-read: false        # opt into strongly consistent reads if needed
+          consistent-read: false        # opt into strongly consistent reads when loading entity events; single-event lookups are always consistent
       snapshot-store:
         dynamo-db:
           table-name: my-app_snapshots   # absent by default: snapshot store is off unless this is set
@@ -125,7 +117,7 @@ caravan:
 
 > [!IMPORTANT]
 > `event-store.dynamo-db.partition-slice-size` is baked into how items are keyed and must be fixed once the events
-> table is populated. See [Partition slicing](#partition-slicing-of-the-events-table).
+> table is populated. See [Partition slicing](#dynamodb-partition-slicing-of-the-events-table).
 
 ## Infrastructure
 
@@ -139,3 +131,15 @@ is documented in the [Lambda's README](https://github.com/SagynyshBaitursinov/ev
 > For local development, `./local/env-up` provisions the entire pipeline (tables, stream, Lambda, topics, queues)
 > against a local AWS simulator run by Docker Compose; and `./local/execute-tests` runs the full integration test suite against
 > it.
+
+## What could substitute the reference implementation
+
+Technologies with the following properties could substitute the reference implementation:
+
+- A database that can reject a duplicate `(entityReference, sequenceNumber)` on insert, read one entity's events in
+  order, and expose its inserts as a change feed can substitute DynamoDB. How far writes scale then depends on that
+  database.
+- A broker letting consumers own and scale their own subscriptions without a central process understanding the domain
+  can substitute SNS/SQS: for example Kafka, Pulsar, or Google Pub/Sub.
+- The publisher can be substituted by a stream-reader process or database poller as long as they preserve at-least-once
+  delivery.

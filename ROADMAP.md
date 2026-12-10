@@ -9,4 +9,3 @@
 7. Provide optional capability not to send Event payload into message broker, but only reference to be used for fetching
    the event details from the event-store.
 8. Support to have `@ApplyEvent` parameter as unwrapped payload (without `Event<T>`).
-9. Loading events directly via a provided API could be interesting for apps.

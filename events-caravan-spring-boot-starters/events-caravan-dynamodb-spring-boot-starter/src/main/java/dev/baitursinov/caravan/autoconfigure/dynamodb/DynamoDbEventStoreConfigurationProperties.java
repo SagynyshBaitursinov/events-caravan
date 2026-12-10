@@ -14,7 +14,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  *                           entities event history across multiple partitions
  * @param consistentRead     whether to use DynamoDB strongly consistent reads when querying
  *                           an entity's events; defaults to {@code false} (eventually consistent
- *                           reads), which is cheaper and sufficient for most use cases
+ *                           reads), which is cheaper and sufficient for most use cases;
+ *                           single-event lookups are always strongly consistent
  */
 @ConfigurationProperties(DynamoDbEventStoreConfigurationProperties.PREFIX)
 public record DynamoDbEventStoreConfigurationProperties(String tableName,

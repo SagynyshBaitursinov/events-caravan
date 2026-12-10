@@ -175,6 +175,18 @@ public abstract class EventSourcedRepository<T extends EventSourcedEntity> imple
     }
   }
 
+  /**
+   * Checks whether the entity has its first event.
+   * Consistently returns true if a first event has been written before this call started.
+   *
+   * @throws EventStoreException if the existence cannot be checked
+   */
+  @Override
+  public final boolean exists(String entityId) {
+    return eventStore.sequencedEventExists(
+        createEntityReference(entityId), 1L);
+  }
+
   private Optional<T> getSnapshotState(EntityReference entityReference) {
     var snapshotTaker = snapshotTaker();
     if (snapshotTaker == null || snapshotStore == null) {

@@ -24,6 +24,8 @@ import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedExce
 import software.amazon.awssdk.services.dynamodb.model.DescribeTableRequest;
 import software.amazon.awssdk.services.dynamodb.model.DescribeTableResponse;
 import software.amazon.awssdk.services.dynamodb.model.DynamoDbException;
+import software.amazon.awssdk.services.dynamodb.model.GetItemRequest;
+import software.amazon.awssdk.services.dynamodb.model.GetItemResponse;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryResponse;
@@ -166,6 +168,107 @@ class DynamoDbBasedEventStoreTest {
   @Test
   void cannotEnterNegativeAsSequenceNumber() {
     assertThatThrownBy(() -> eventStore.getEventsOfEntity(ENTITY_REFERENCE, -1))
+        .isExactlyInstanceOf(EventStoreException.class);
+  }
+
+  @Test
+  @SneakyThrows
+  void findingSequencedEventGetsItemByItsSliceKeyWithConsistentRead() {
+    var payload = new Incremented();
+    when(eventPayloadDeserializer.deserializePayload("{}", new EventType("entity", "Incremented")))
+        .thenReturn(payload);
+    when(dynamoDbClient.getItem(any(GetItemRequest.class)))
+        .thenReturn(GetItemResponse.builder().item(item(PARTITION_SLICE_SIZE + 1)).build());
+
+    var event = eventStore.findSequencedEvent(ENTITY_REFERENCE, PARTITION_SLICE_SIZE + 1);
+
+    assertThat(event).hasValueSatisfying(found -> {
+      assertThat(found.eventReference()).isEqualTo(
+          new SequencedEventReference(ENTITY_REFERENCE, PARTITION_SLICE_SIZE + 1, "Incremented"));
+      assertThat(found.payload()).isSameAs(payload);
+    });
+
+    ArgumentCaptor<GetItemRequest> captor = ArgumentCaptor.forClass(GetItemRequest.class);
+    verify(dynamoDbClient).getItem(captor.capture());
+
+    GetItemRequest issuedGet = captor.getValue();
+    assertThat(issuedGet.tableName()).isEqualTo("events-table");
+    assertThat(issuedGet.consistentRead()).isTrue();
+    assertThat(issuedGet.key().get("entityReference").s()).isEqualTo("entity#reference-1#1");
+    assertThat(issuedGet.key().get("sequenceNumber").n())
+        .isEqualTo(String.valueOf(PARTITION_SLICE_SIZE + 1));
+    assertThat(issuedGet.projectionExpression()).isNull();
+  }
+
+  @Test
+  void findingMissingSequencedEventReturnsEmpty() {
+    when(dynamoDbClient.getItem(any(GetItemRequest.class)))
+        .thenReturn(GetItemResponse.builder().build());
+
+    assertThat(eventStore.findSequencedEvent(ENTITY_REFERENCE, 1)).isEmpty();
+    verifyNoInteractions(eventPayloadDeserializer);
+  }
+
+  @Test
+  @SneakyThrows
+  void findingSequencedEventWithUndeserializablePayloadThrowsEventStoreException() {
+    when(eventPayloadDeserializer.deserializePayload(any(), any(EventType.class)))
+        .thenThrow(new RuntimeException("broken payload"));
+    when(dynamoDbClient.getItem(any(GetItemRequest.class)))
+        .thenReturn(GetItemResponse.builder().item(item(1)).build());
+
+    assertThatThrownBy(() -> eventStore.findSequencedEvent(ENTITY_REFERENCE, 1))
+        .isExactlyInstanceOf(EventStoreException.class)
+        .hasMessageContaining("Could not deserialize payload");
+  }
+
+  @Test
+  void sequencedEventExistsProjectsOnlySortKeyWithConsistentRead() {
+    when(dynamoDbClient.getItem(any(GetItemRequest.class)))
+        .thenReturn(GetItemResponse.builder()
+            .item(Map.of("sequenceNumber", AttributeValue.fromN("1")))
+            .build());
+
+    assertThat(eventStore.sequencedEventExists(ENTITY_REFERENCE, 1)).isTrue();
+
+    ArgumentCaptor<GetItemRequest> captor = ArgumentCaptor.forClass(GetItemRequest.class);
+    verify(dynamoDbClient).getItem(captor.capture());
+
+    GetItemRequest issuedGet = captor.getValue();
+    assertThat(issuedGet.consistentRead()).isTrue();
+    assertThat(issuedGet.key().get("entityReference").s()).isEqualTo("entity#reference-1#0");
+    assertThat(issuedGet.key().get("sequenceNumber").n()).isEqualTo("1");
+    assertThat(issuedGet.projectionExpression()).isEqualTo("#sk");
+    assertThat(issuedGet.expressionAttributeNames()).containsExactly(Map.entry("#sk", "sequenceNumber"));
+    verifyNoInteractions(eventPayloadDeserializer);
+  }
+
+  @Test
+  void sequencedEventExistsReturnsFalseWhenItemIsMissing() {
+    when(dynamoDbClient.getItem(any(GetItemRequest.class)))
+        .thenReturn(GetItemResponse.builder().build());
+
+    assertThat(eventStore.sequencedEventExists(ENTITY_REFERENCE, 1)).isFalse();
+  }
+
+  @Test
+  void pointLookupsRejectNonPositiveSequenceNumbersWithoutCallingDynamoDb() {
+    assertThatThrownBy(() -> eventStore.findSequencedEvent(ENTITY_REFERENCE, 0))
+        .isExactlyInstanceOf(EventStoreException.class);
+    assertThatThrownBy(() -> eventStore.sequencedEventExists(ENTITY_REFERENCE, -1))
+        .isExactlyInstanceOf(EventStoreException.class);
+
+    verifyNoInteractions(dynamoDbClient);
+  }
+
+  @Test
+  void dynamoDbFailureDuringPointLookupIsWrappedAsEventStoreException() {
+    when(dynamoDbClient.getItem(any(GetItemRequest.class)))
+        .thenThrow(DynamoDbException.builder().message("service unavailable").build());
+
+    assertThatThrownBy(() -> eventStore.findSequencedEvent(ENTITY_REFERENCE, 1))
+        .isExactlyInstanceOf(EventStoreException.class);
+    assertThatThrownBy(() -> eventStore.sequencedEventExists(ENTITY_REFERENCE, 1))
         .isExactlyInstanceOf(EventStoreException.class);
   }
 

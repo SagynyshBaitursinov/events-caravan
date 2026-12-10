@@ -83,7 +83,7 @@ public class Calculator extends EventSourcedEntity {
 >- Apply methods can also live outside the entity class (see `@ApplyEvent` and `@EventApplier`), keeping domain classes
    > free of state change mechanics.
 >
->  It's recommended to place external @EventApplier classes in the same package as Entity in order to utilize
+>- It's recommended to place external @EventApplier classes in the same package as Entity in order to utilize
    > package-private fields/methods in order to mutate Entity's state while applying its events.
    > This helps Entity not to expose public getter/setter methods just for applying events without real domain behavior.
 
@@ -219,6 +219,17 @@ public class PaymentNotifications {
 >
 >- If you need to rebuild state from an entity's events, or to enforce rules across them, define an
    > [Event-sourced-entity](#define-an-event-sourced-entity) and save it through a repository instead.
+
+Produced sequenced events are usually loaded when a [repository](03-repositories-and-snapshots.md) loads entities,
+but a single event can also be loaded, or checked for existence, directly from the `EventStore`.
+Both lookups are read-consistent:
+
+```java
+EntityReference paymentReference = new EntityReference("payment", paymentId);
+
+Optional<Event<?>> received = eventStore.findSequencedEvent(paymentReference, 1);
+boolean wasReceived = eventStore.sequencedEventExists(paymentReference, 1);
+```
 
 ### Unsequenced events
 

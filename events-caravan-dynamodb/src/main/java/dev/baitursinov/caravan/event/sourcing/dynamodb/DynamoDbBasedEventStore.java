@@ -18,6 +18,7 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.CancellationReason;
 import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
+import software.amazon.awssdk.services.dynamodb.model.GetItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.Put;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.QueryRequest;
@@ -32,6 +33,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -49,11 +51,16 @@ public class DynamoDbBasedEventStore implements EventStore, SequencedEventWriter
   private static final String EVENT_NAME_KEY = "eventName";
   private static final String TIMESTAMP_KEY = "timestamp";
   private static final String PAYLOAD_KEY = "payload";
+
   private static final String NOT_YET_EXISTS_CONDITION_EXPRESSION =
       "attribute_not_exists(#pk) AND attribute_not_exists(#sk)";
   private static final Map<String, String> NOT_YET_EXISTS_EXPRESSION_ATTRIBUTE_NAMES =
       Map.of("#pk", PK, "#sk", SK);
+  private static final String SORT_KEY_ONLY_PROJECTION_EXPRESSION = "#sk";
+  private static final Map<String, String> SORT_KEY_ONLY_EXPRESSION_ATTRIBUTE_NAMES =
+      Map.of("#sk", SK);
   private static final String CONDITIONAL_CHECK_FAILED_CODE = "ConditionalCheckFailed";
+
   private static final int MAX_TRANSACTION_WRITE_ITEMS = 100;
 
   private static final DateTimeFormatter TIMESTAMP_FORMATTER =
@@ -272,6 +279,71 @@ public class DynamoDbBasedEventStore implements EventStore, SequencedEventWriter
         entityReference, fromSequenceNumberExclusive);
     return StreamSupport.stream(
         createSpliterator(entityReference, fromSequenceNumberExclusive), false);
+  }
+
+  /**
+   * Always uses a strongly consistent read, regardless of the {@code consistentRead} setting,
+   * which applies only to {@link #getEventsOfEntity}.
+   */
+  @Override
+  public Optional<Event<?>> findSequencedEvent(EntityReference entityReference,
+                                               long sequenceNumber) {
+    log.debug("Finding event of {} with sequenceNumber={}", entityReference, sequenceNumber);
+    var item = getItem(
+        sequencedEventKeyRequest(entityReference, sequenceNumber)
+            .build());
+
+    if (item.isEmpty()) {
+      log.debug("No event of {} with sequenceNumber={} found", entityReference, sequenceNumber);
+      return Optional.empty();
+    }
+    return Optional.of(mapAttributesToEvent(entityReference, item));
+  }
+
+  /**
+   * Always uses a strongly consistent read, regardless of the {@code consistentRead} setting,
+   * which applies only to {@link #getEventsOfEntity}.
+   * Projects only the sort key, so the payload is neither transferred nor deserialized.
+   */
+  @Override
+  public boolean sequencedEventExists(EntityReference entityReference,
+                                      long sequenceNumber) {
+    log.debug("Checking existence of event of {} with sequenceNumber={}",
+        entityReference, sequenceNumber);
+    return !getItem(
+        sequencedEventKeyRequest(entityReference, sequenceNumber)
+            .projectionExpression(SORT_KEY_ONLY_PROJECTION_EXPRESSION)
+            .expressionAttributeNames(SORT_KEY_ONLY_EXPRESSION_ATTRIBUTE_NAMES)
+            .build())
+        .isEmpty();
+  }
+
+  private GetItemRequest.Builder sequencedEventKeyRequest(EntityReference entityReference,
+                                                          long sequenceNumber) {
+    if (sequenceNumber <= 0) {
+      throw new EventStoreException(
+          "sequenceNumber must be positive (sequence numbers start at 1), got %d"
+              .formatted(sequenceNumber));
+    }
+
+    return GetItemRequest.builder()
+        .tableName(eventsTableName)
+        .consistentRead(true)
+        .key(Map.of(
+            PK, AttributeValue.fromS(
+                toSlicedPartitionKeyValue(
+                    entityReference,
+                    sliceIndexForSequenceNumber(sequenceNumber))),
+            SK, AttributeValue.fromN(String.valueOf(sequenceNumber))));
+  }
+
+  private Map<String, AttributeValue> getItem(GetItemRequest request) {
+    try {
+      var response = dynamoDbClient.getItem(request);
+      return response.hasItem() ? response.item() : Map.of();
+    } catch (Exception exception) {
+      throw new EventStoreException(exception);
+    }
   }
 
   private DynamoDbEventsSpliterator createSpliterator(EntityReference entityReference,

@@ -69,7 +69,7 @@ An event is identified by its `EventReference`, which comes in two kinds:
    can be utilized to avoid loading and re-applying all historic events from the beginning.
 9. "Hot" entities with long histories can make a partition where its events are stored too heavy. Adapters may slice
    an entity's partition, e.g. the DynamoDB adapter's
-   [partition slicing](aws-reference-implementation.md#partition-slicing-of-the-events-table).
+   [partition slicing](aws-reference-implementation.md#dynamodb-partition-slicing-of-the-events-table).
 
 ## Producing and propagating events
 

@@ -40,6 +40,7 @@ public class CalculatorService {
     calculatorRepository.save(calculator);
 
     Optional<Calculator> foundCalculator = calculatorRepository.findBy("42");
+    boolean calculatorExists = calculatorRepository.exists("42");
   }
 }
 ```
@@ -47,6 +48,8 @@ public class CalculatorService {
 > [!NOTE]
 >- Entities in a blank state (no events recorded) cannot be saved or loaded.
 >- Saving produces all events recorded since the entity was loaded.
+>- `exists` method is read-consistent: it reflects every event written before it started, while `findBy`
+   > [may return stale state](../compromises.md#4-loaded-state-may-be-stale).
 
 ## Set up optional Snapshot-takers
 

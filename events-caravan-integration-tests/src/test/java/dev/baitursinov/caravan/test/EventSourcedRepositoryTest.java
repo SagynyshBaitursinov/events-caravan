@@ -35,6 +35,24 @@ class EventSourcedRepositoryTest extends AbstractSpringBootTest {
   }
 
   @Test
+  void shouldNotReportExistenceOfEntityWithoutEvents() {
+    assertThat(repository.exists(UUID.randomUUID().toString())).isFalse();
+  }
+
+  @Test
+  void shouldReportExistenceOfSavedEntity() {
+    String entityId = UUID.randomUUID().toString();
+    Calculator entity = Calculator.createNew(entityId);
+    entity.addNumber(1L);
+
+    assertThat(repository.exists(entityId)).isFalse();
+
+    repository.save(entity);
+
+    assertThat(repository.exists(entityId)).isTrue();
+  }
+
+  @Test
   void shouldNotStoreBlankStateEntity() {
     String entityId = UUID.randomUUID().toString();
     Calculator entity = Calculator.createNew(entityId);
