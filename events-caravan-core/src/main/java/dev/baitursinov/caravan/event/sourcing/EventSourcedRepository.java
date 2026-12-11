@@ -116,12 +116,17 @@ public abstract class EventSourcedRepository<T extends EventSourcedEntity> imple
     log.debug("Taking snapshot of {} at version={}",
         entity.entityReference(), entity.version());
 
-    snapshotStore.save(
-        EntitySnapshot.builder()
-            .entityReference(entity.entityReference())
-            .version(entity.version())
-            .payload(snapshotTaker().takeSnapshot(entity))
-            .build());
+    try {
+      snapshotStore.save(
+          EntitySnapshot.builder()
+              .entityReference(entity.entityReference())
+              .version(entity.version())
+              .payload(snapshotTaker().takeSnapshot(entity))
+              .build());
+    } catch (RuntimeException exception) {
+      log.warn("Failed to take snapshot of {} at version={}",
+          entity.entityReference(), entity.version(), exception);
+    }
   }
 
   private boolean shouldTakeSnapshot(T entity) {
