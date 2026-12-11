@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.1](https://github.com/SagynyshBaitursinov/events-caravan/compare/events-caravan-v2.1.0...events-caravan-v2.1.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **snapshots:** Do not fail the process, if snapshot saving fails ([f91fac7](https://github.com/SagynyshBaitursinov/events-caravan/commit/f91fac70228f8295f50c5c66f0e08d97e49d007e))
+
 ## [2.1.0](https://github.com/SagynyshBaitursinov/events-caravan/compare/events-caravan-v2.0.0...events-caravan-v2.1.0) (2026-12-10)
 
 
