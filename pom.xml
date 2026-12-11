@@ -47,7 +47,7 @@
     </modules>
 
     <properties>
-        <revision>2.1.0</revision>
+        <revision>2.1.1</revision>
 
         <java.version>25</java.version>
         <lombok.version>1.18.48</lombok.version>
