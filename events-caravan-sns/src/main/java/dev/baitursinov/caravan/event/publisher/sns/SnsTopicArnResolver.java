@@ -12,7 +12,7 @@ public interface SnsTopicArnResolver {
 
   /**
    * One topic per entity, {@code arn:${partition}:sns:${region}:${accountId}:${topicNamePrefix}_${entityName}},
-   * the same convention the {@code dynamodb-sqs-events-publisher-lambda} publishes by.
+   * the same convention the {@code dynamodb-sns-events-publisher-lambda} publishes by.
    */
   static SnsTopicArnResolver byExpectation(String partition,
                                            String region,

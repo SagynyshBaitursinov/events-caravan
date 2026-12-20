@@ -1,4 +1,4 @@
-# dynamodb-sqs-events-publisher-lambda
+# dynamodb-sns-events-publisher-lambda
 
 Lambda publishes events from the event-store DynamoDB Stream into SNS. This is a side module of the library, which can
 be replaced by another solution, if it does not fit your infrastructure. The module holds the lambda code only

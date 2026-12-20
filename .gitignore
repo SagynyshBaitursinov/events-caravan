@@ -34,7 +34,7 @@ build/
 ### VS Code ###
 .vscode/
 
-/dynamodb-sqs-events-publisher-lambda/lambda.zip
+/dynamodb-sns-events-publisher-lambda/lambda.zip
 
 wip/
 
