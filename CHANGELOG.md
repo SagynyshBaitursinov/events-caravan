@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.1.1](https://github.com/SagynyshBaitursinov/events-caravan/compare/events-caravan-v2.1.0...events-caravan-v2.1.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** bump the maven-dependencies group across 1 directory with 6 updates ([#36](https://github.com/SagynyshBaitursinov/events-caravan/issues/36)) ([a8e9c0e](https://github.com/SagynyshBaitursinov/events-caravan/commit/a8e9c0edd10f17cc4b24d5a533b9e0ca9353a489))
+* **deps:** Updating dependencies ([db35814](https://github.com/SagynyshBaitursinov/events-caravan/commit/db358140cf40c1d1eee2629cd6cd6a1f5a4d1e3d))
+* **snapshots:** Do not fail the process, if snapshot saving fails ([f91fac7](https://github.com/SagynyshBaitursinov/events-caravan/commit/f91fac70228f8295f50c5c66f0e08d97e49d007e))
+
 ## [2.1.0](https://github.com/SagynyshBaitursinov/events-caravan/compare/events-caravan-v2.0.0...events-caravan-v2.1.0) (2026-12-10)
 
 
